@@ -1,0 +1,7 @@
+{
+  "indexes": [],
+  "fieldOverrides": [
+    {"collectionGroup":"matches","fieldPath":"goals","indexes":[]},
+    {"collectionGroup":"matches","fieldPath":"playerNames","indexes":[]}
+  ]
+}

@@ -1,0 +1,38 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signedIn() { return request.auth != null; }
+    function isSelf(uid) { return signedIn() && request.auth.uid == uid; }
+    function membership(leagueId) {
+      return /databases/$(db)/documents/rooms/$(leagueId)/members/$(request.auth.uid);
+    }
+    function member(leagueId) { return signedIn() && exists(membership(leagueId)); }
+    function admin(leagueId) {
+      return member(leagueId) && get(membership(leagueId)).data.role == 'admin';
+    }
+
+    // Cloud Functions validate all writes; clients do not get any write grants.
+    match /users/{uid} {
+      allow get: if isSelf(uid);
+      match /leagues/{leagueId} {
+        allow read: if isSelf(uid);
+      }
+    }
+    match /rooms/{leagueId} {
+      allow get: if member(leagueId);
+      match /members/{uid} {
+        // Only administrators need the roster of accounts and roles.
+        allow get: if isSelf(uid) && member(leagueId) || admin(leagueId);
+        allow list: if admin(leagueId);
+      }
+      match /players/{playerId} { allow read: if member(leagueId); }
+      match /seasons/{seasonId} { allow read: if member(leagueId); }
+      match /matches/{matchId} {
+        allow read: if member(leagueId);
+        match /events/{eventId} { allow read: if member(leagueId); }
+        match /audit/{auditId} { allow read: if admin(leagueId); }
+      }
+    }
+    match /{path=**} { allow read, write: if false; }
+  }
+}
