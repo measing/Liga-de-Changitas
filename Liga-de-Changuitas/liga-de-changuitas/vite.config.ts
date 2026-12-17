@@ -9,11 +9,11 @@ export default defineConfig({
  base,
  plugins:[react(),tailwindcss(),VitePWA({
   registerType:'prompt',
-  includeAssets:['icons/logo.svg','icons/apple-touch.png'],
+  includeAssets:['icons/changuitas-favicon-v2.png','icons/changuitas-touch-v2.png'],
   manifest:{id:base,start_url:base,scope:base,name:brand.name,short_name:brand.shortName,description:brand.slogan,lang:'es-CL',display:'standalone',theme_color:brand.theme,background_color:brand.background,icons:[
-   {src:base+'icons/icon-192.png',sizes:'192x192',type:'image/png',purpose:'any'},
-   {src:base+'icons/icon-512.png',sizes:'512x512',type:'image/png',purpose:'any'},
-   {src:base+'icons/icon-maskable.png',sizes:'512x512',type:'image/png',purpose:'maskable'}
+   {src:base+'icons/changuitas-logo-v2.png',sizes:'192x192',type:'image/png',purpose:'any'},
+   {src:base+'icons/changuitas-large-v2.png',sizes:'512x512',type:'image/png',purpose:'any'},
+   {src:base+'icons/changuitas-mask-v2.png',sizes:'512x512',type:'image/png',purpose:'maskable'}
   ]},
   workbox:{navigateFallback:base+'index.html',cleanupOutdatedCaches:true,globPatterns:['**/*.{js,css,html,svg,png,webmanifest}'],runtimeCaching:[]}
  })],

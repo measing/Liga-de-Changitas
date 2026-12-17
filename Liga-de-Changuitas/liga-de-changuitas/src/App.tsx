@@ -49,7 +49,7 @@ function shareLeague(league:string,view:View, match?:string,player?:string) {
   shareWhatsapp('Te comparto un enlace de Liga de Changuitas. Solo pueden abrirlo quienes pertenecen a esta liga.\n'+urlFor({league,view,match,player}))
 }
 function initials(name:string){return name.trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase()||'?' }
-function CupMark({size=44}:{size?:number}) {return <span className="brand-mark" aria-hidden="true" style={{width:size,height:size}}><Trophy size={size*.5}/></span>}
+function BrandLogo({size=44}:{size?:number}) {return <img className="app-brand-logo" src={import.meta.env.BASE_URL+"icons/changuitas-logo-v2.png"} alt="" width={size} height={size} draggable={false}/>}
 
 function TacticsBoard() {
   return <svg className="tactics-board" viewBox="0 0 320 160" aria-hidden="true" focusable="false">
@@ -106,7 +106,7 @@ function Welcome({run,busy,invite}:{run:Operation;busy:boolean;invite:string}) {
     void (mode==='reset'?run(()=>resetPassword(email),'Si la cuenta existe, te llegará un enlace por correo.'):mode==='register'?run(()=>register(email,pass,String(f.get('name')))):run(()=>signIn(email,pass)))
   }
   return <main className="welcome shell">
-    <div className="welcome-intro"><div className="welcome-copy"><CupMark size={44}/><p className="eyebrow"><span/> TU CLUB ENTRE AMIGOS</p><h1>Liga de<br/><em>Changuitas</em></h1><p className="slogan">{MOTTO}</p><p className="muted">Ligas privadas, equipos que cambian y goles que quedan registrados.</p></div><TacticsBoard/></div>
+    <div className="welcome-intro"><div className="welcome-copy"><BrandLogo size={44}/><p className="eyebrow"><span/> TU CLUB ENTRE AMIGOS</p><h1>Liga de<br/><em>Changuitas</em></h1><p className="slogan">{MOTTO}</p><p className="muted">Ligas privadas, equipos que cambian y goles que quedan registrados.</p></div><TacticsBoard/></div>
     <div className="card auth-card">
       {invite&&<p className="info"><LockKeyhole size={18}/> Tienes una invitación. Entra a tu cuenta para unirte.</p>}
       {configured?<><h2>{mode==='signin'?'Volvamos a la cancha':mode==='register'?'Crea tu cuenta':'Recupera tu contraseña'}</h2>
@@ -393,7 +393,7 @@ export default function App() {
   const league=leagues.find(l=>l.id===route.league)
   const notice=message&&<div className={message.bad?'alert':'success'} role={message.bad?'alert':'status'}><span>{message.text}</span><IconButton label="Cerrar aviso" onClick={()=>setMessage(null)}><X size={16}/></IconButton></div>
   return <>
-    <header className="site-header"><div className="shell top-bar"><button className="brand" onClick={()=>go({view:'overview'})}><CupMark size={42}/><span>{BRAND}<small>FÚTBOL ENTRE AMIGOS</small></span></button>
+    <header className="site-header"><div className="shell top-bar"><button className="brand" onClick={()=>go({view:'overview'})}><BrandLogo size={42}/><span>{BRAND}<small>FÚTBOL ENTRE AMIGOS</small></span></button>
       {user?<IconButton label="Mi perfil" onClick={()=>setModal('profile')}><Avatar name={user.name||user.nickname} avatar={user.avatar}/></IconButton>:<ShieldCheck aria-label="Ligas privadas" size={22}/>}
     </div></header>
     <DialogNotice.Provider value={notice}><div className="shell"><Offline/>{demo&&user&&<div className="demo-banner"><CircleHelp size={16}/> Modo demo · Datos guardados solo en este dispositivo</div>}{notice}</div>
