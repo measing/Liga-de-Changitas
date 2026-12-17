@@ -56,3 +56,67 @@ h1{line-height:.99}
 @media(max-width:359px){.home-hero .tactics-board{display:none}.welcome-copy h1{font-size:2.08rem}}
 @media(min-width:600px){.welcome-copy h1{font-size:clamp(2.45rem,6.6vw,4.75rem)}.welcome{grid-template-columns:1.17fr .83fr}.welcome-intro{min-height:420px;padding:1.6rem;align-content:space-between}.welcome .tactics-board{max-height:158px}.home-hero{padding:1.5rem}.onboard-actions{margin-bottom:1.85rem}}
 @media(min-width:840px){.welcome-intro{padding:2rem;min-height:455px}.welcome .tactics-board{justify-self:end}}
+
+
+/* Matchday palette applies after entering the app. The public welcome stays light. */
+:root:has(.main-content){
+  color-scheme:dark;
+  --bg:#0c1d15;--nav:#0d2017;--panel:#12291e;--line:#355143;
+  --ink:#f3efdf;--soft:#bdcbbf;--green:#d4fb43;--green-soft:#d4fb43;--focus:#e7ff8c;
+  --field:#0e2218;--hover:#203a2a;--lime-ink:#16250b;
+  color:var(--ink);
+  background:var(--bg);
+}
+:root:has(.main-content){
+  & .home-hero,& .league-hero,& .match-board{
+    background:var(--panel);
+    border-color:var(--line);
+  }
+  & .home-hero p:last-child,& .slogan{color:var(--soft)}
+  & .brand-mark,& .avatar,& .crest{
+    background:var(--hover);color:var(--green);border-color:var(--line);
+  }
+  & .icon-btn,& .btn.outline,& .formats button,& .roster-select button,& .shield-options button{
+    background:var(--field);color:var(--ink);border-color:var(--line);
+  }
+  & .btn.primary{
+    color:var(--lime-ink);background:var(--green);border-color:var(--green);
+  }
+  & .btn.primary:hover:not(:disabled){background:#e6ff83}
+  & .btn.outline:hover:not(:disabled),& .icon-btn:hover{
+    background:var(--hover);border-color:var(--green);
+  }
+  & .chosen{background:#2f4221!important;color:var(--green)!important}
+  & .bottom-nav button[aria-current] svg,& .rank-head,& .stats-grid div{
+    background:var(--field);
+  }
+  & .league-card:hover,& .match-card:hover,& .list-row:hover,& .rank-row:hover:not(.rank-head),& .player-goal:hover:not(:disabled){
+    background:var(--hover);
+  }
+  & .league-stat b,& .rank-row.place-1>span:first-child{color:var(--green)}
+  & .rank-row.place-2>span:first-child{color:var(--ink)}
+  & .rank-row.place-3>span:first-child{color:#f2bd91}
+  & .score i{color:var(--soft)}
+  & .form input:not([type=color]),& .form textarea,& .form select,& .filters select,& .filters input,& .color-choice select,& .search input{
+    background:var(--field);border-color:#668173;
+  }
+  & .form input::placeholder,& .search input::placeholder{color:#a8bbad}
+  & .demo-banner,& .info,& .success{
+    background:var(--field);border-color:var(--line);color:var(--soft);
+  }
+  & .alert{background:#382023;border-color:#945352;color:#ffdbd9}
+  & .offline{background:#33281c;border-color:#85623a;color:#f3d6aa}
+  & .pill{background:var(--field);color:var(--soft);border-color:var(--line)}
+  & .pill.live{color:#ffd1b7;background:#3a261c;border-color:#9b6746}
+  & .pill.live::before{background:#ffa56c}
+  & .pitch-preview{background:var(--field);border-color:#59735f}
+  & .pitch-preview>div+div{border-color:#59735f}
+  & .pitch-preview small{color:var(--soft)}
+  & .home-hero .tactics-board{background:#10261b;color:#73917e;border-color:var(--line)}
+  & .home-hero .passing-line{stroke:#ffa56c}
+  & .home-hero .player-dot{fill:var(--green);stroke:var(--field)}
+  & .home-hero .ball-dot{fill:var(--field);stroke:var(--green)}
+  & dialog,& .shell-actions button{background:var(--panel);border-color:#668173;color:var(--ink)}
+  & dialog::backdrop{background:#050d09bf}
+  & .shell-actions{color:var(--soft)}
+}
