@@ -50,6 +50,21 @@ function shareLeague(league:string,view:View, match?:string,player?:string) {
 }
 function initials(name:string){return name.trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase()||'?' }
 function CupMark({size=44}:{size?:number}) {return <span className="brand-mark" aria-hidden="true" style={{width:size,height:size}}><Trophy size={size*.5}/></span>}
+
+function TacticsBoard() {
+  return <svg className="tactics-board" viewBox="0 0 320 160" aria-hidden="true" focusable="false">
+    <rect x="22" y="17" width="276" height="126" rx="2" fill="none" stroke="currentColor" />
+    <path d="M160 17v126M22 43h49v74H22m276-74h-49v74h49M22 61h19v38H22m276-38h-19v38h19" fill="none" stroke="currentColor" />
+    <circle cx="160" cy="80" r="24" fill="none" stroke="currentColor" />
+    <circle cx="160" cy="80" r="2" fill="currentColor" />
+    <path className="passing-line" d="M82 110Q116 55 148 57T229 44m-7-4 7 4-5 6" fill="none" strokeWidth="2" strokeDasharray="5 4" strokeLinecap="round" strokeLinejoin="round" />
+    <circle className="player-dot" cx="82" cy="110" r="7" />
+    <circle className="player-dot" cx="148" cy="57" r="7" />
+    <circle className="player-dot" cx="206" cy="107" r="7" />
+    <circle className="ball-dot" cx="236" cy="42" r="5" />
+  </svg>
+}
+
 function Avatar({name,avatar}:{name:string;avatar?:string}) {
   const emblem=avatar && !/[:/.]/.test(avatar)?Array.from(avatar).slice(0,2).join(''):''
   return <span className="avatar" aria-hidden="true">{emblem||initials(name)}</span>
@@ -91,7 +106,7 @@ function Welcome({run,busy,invite}:{run:Operation;busy:boolean;invite:string}) {
     void (mode==='reset'?run(()=>resetPassword(email),'Si la cuenta existe, te llegará un enlace por correo.'):mode==='register'?run(()=>register(email,pass,String(f.get('name')))):run(()=>signIn(email,pass)))
   }
   return <main className="welcome shell">
-    <div className="welcome-intro"><CupMark size={72}/><p className="eyebrow"><span/> TU CLUB ENTRE AMIGOS</p><h1>Liga de<br/><em>Changuitas</em></h1><p className="slogan">{MOTTO}</p><p className="muted">Ligas privadas, equipos que cambian y goles que quedan registrados.</p><div className="pitch-lines" aria-hidden="true"/></div>
+    <div className="welcome-intro"><div className="welcome-copy"><CupMark size={44}/><p className="eyebrow"><span/> TU CLUB ENTRE AMIGOS</p><h1>Liga de<br/><em>Changuitas</em></h1><p className="slogan">{MOTTO}</p><p className="muted">Ligas privadas, equipos que cambian y goles que quedan registrados.</p></div><TacticsBoard/></div>
     <div className="card auth-card">
       {invite&&<p className="info"><LockKeyhole size={18}/> Tienes una invitación. Entra a tu cuenta para unirte.</p>}
       {configured?<><h2>{mode==='signin'?'Volvamos a la cancha':mode==='register'?'Crea tu cuenta':'Recupera tu contraseña'}</h2>
@@ -102,7 +117,7 @@ function Welcome({run,busy,invite}:{run:Operation;busy:boolean;invite:string}) {
         <button className="btn primary wide" disabled={busy}>{mode==='signin'?'Entrar':mode==='register'?'Registrarme':'Enviar enlace'}</button>
       </form>
       {mode!=='reset'&&<button className="btn outline wide" disabled={busy} onClick={()=>void run(signInGoogle)}>Entrar con Google</button>}
-      <div className="text-links">{mode==='signin'?<><button onClick={()=>setMode('register')}>Crear cuenta</button><button onClick={()=>setMode('reset')}>Olvidé mi contraseña</button></>:<button onClick={()=>setMode('signin')}>Volver al inicio de sesión</button>}</div></>:<><h2>Prueba la aplicación</h2><p className="muted">Esta versión todavía no tiene un proyecto de Firebase conectado. Puedes probar el flujo completo de partidos con datos ficticios.</p></>}
+      <div className="text-links">{mode==='signin'?<><button onClick={()=>setMode('register')}>Crear cuenta</button><button onClick={()=>setMode('reset')}>Olvidé mi contraseña</button></>:<button onClick={()=>setMode('signin')}>Volver al inicio de sesión</button>}</div></>:<><h2>Prueba la aplicación</h2><p className="muted">Crea una liga, anota goles y consulta el ranking con datos de ejemplo.</p></>}
       <button className={'btn wide '+(configured?'outline':'primary')} onClick={enterDemo}>Probar demo <ArrowRight size={18}/></button><small className="muted">La demo guarda datos solo en este navegador.</small>
     </div>
   </main>
@@ -124,7 +139,7 @@ function LeagueCard({league,open}:{league:League;open:()=>void}) {
 }
 function Home({user,leagues,loading,open,create,join}:{user:User;leagues:League[];loading:boolean;open:(id:string)=>void;create:()=>void;join:()=>void}) {
   return <>
-    <section className="home-hero"><div><p className="eyebrow"><span/> CAMARÍN</p><h1>Mis ligas</h1><p>Hola, <strong>{user.nickname||user.name||'crack'}</strong>. Elige dónde se juega hoy.</p></div><Trophy className="home-trophy" size={92} strokeWidth={1.45} aria-hidden="true"/></section>
+    <section className="home-hero"><div><p className="eyebrow"><span/> CAMARÍN</p><h1>Mis ligas</h1><p>Hola, <strong>{user.nickname||user.name||'crack'}</strong>. Elige dónde se juega hoy.</p></div><TacticsBoard/></section>
     <div className="onboard-actions"><button className="btn primary" onClick={create}><Plus size={21}/> Crear liga</button><button className="btn outline" onClick={join}><LockKeyhole size={18}/> Unirse a una liga</button></div>
     <div className="section-title"><h2>Tus ligas</h2><span>{leagues.length} {leagues.length===1?'liga':'ligas'}</span></div>
     {loading?<p className="info" role="status">Cargando tus ligas…</p>:leagues.length?<div className="league-grid">{leagues.map(l=><LeagueCard key={l.id} league={l} open={()=>open(l.id)}/>)}</div>:<Empty title="Tu primera liga empieza acá">Crea una liga para tus amigos o usa un enlace de invitación.</Empty>}
