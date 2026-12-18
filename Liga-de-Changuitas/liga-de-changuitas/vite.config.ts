@@ -15,7 +15,7 @@ export default defineConfig({
    {src:base+'icons/changuitas-large-v2.png',sizes:'512x512',type:'image/png',purpose:'any'},
    {src:base+'icons/changuitas-mask-v2.png',sizes:'512x512',type:'image/png',purpose:'maskable'}
   ]},
-  workbox:{navigateFallback:base+'index.html',cleanupOutdatedCaches:true,globPatterns:['**/*.{js,css,html,svg,png,webmanifest}'],runtimeCaching:[]}
+  workbox:{navigateFallback:base+'index.html',cleanupOutdatedCaches:true,globPatterns:['**/*.{js,css,html,svg,png,ttf,webmanifest}'],runtimeCaching:[]}
  })],
  server:{host:'0.0.0.0'}
 })

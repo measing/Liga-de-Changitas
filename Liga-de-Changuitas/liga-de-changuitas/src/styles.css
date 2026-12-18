@@ -122,3 +122,109 @@ h1{line-height:.99}
 }
 
 .app-brand-logo{display:block;object-fit:contain;flex-shrink:0}.welcome-copy>.app-brand-logo{margin-bottom:1rem}
+
+
+/* Ivory shell, charcoal pitch and citrus accent. The interior stays dark. */
+:root{
+  --brand-ivory:#f5f1e7;
+  --brand-charcoal:#111e1f;
+  --brand-citrus:#dcff00;
+}
+:root:not(:has(.main-content)){
+  --bg:var(--brand-ivory);--nav:var(--brand-ivory);
+  --ink:var(--brand-charcoal);--soft:#4c5853;
+  --panel:#fffdf7;--line:#d9d4c6;
+  --green:var(--brand-citrus);--green-soft:#295044;--focus:#35684a;
+  color:var(--ink);background:var(--bg);
+}
+:root:not(:has(.main-content)) .welcome-intro{
+  color:#fffdf7;
+  background:linear-gradient(148deg,var(--brand-charcoal) 16%,#1c3430 68%,#2c4026);
+  border-color:#25372d;
+}
+:root:not(:has(.main-content)) .welcome-intro h1,
+:root:not(:has(.main-content)) .welcome-intro .slogan{color:#fffdf7}
+:root:not(:has(.main-content)) .welcome-intro em,
+:root:not(:has(.main-content)) .welcome-intro .eyebrow{color:var(--brand-citrus)}
+:root:not(:has(.main-content)) .welcome-intro .muted{color:#e4e8da}
+:root:not(:has(.main-content)) .welcome-intro .tactics-board{
+  background:#182d25;color:#95a99a;border-color:#526c5b;
+}
+:root:not(:has(.main-content)) .welcome-intro .passing-line{stroke:var(--brand-citrus)}
+:root:not(:has(.main-content)) .welcome-intro .player-dot{
+  fill:var(--brand-citrus);stroke:#182d25;
+}
+:root:not(:has(.main-content)) .welcome-intro .ball-dot{
+  fill:#182d25;stroke:var(--brand-citrus);
+}
+:root:not(:has(.main-content)) .btn.primary{
+  background:var(--brand-citrus);border-color:var(--brand-citrus);color:var(--brand-charcoal);
+}
+:root:not(:has(.main-content)) .btn.primary:hover:not(:disabled){
+  background:#c7e600;border-color:#c7e600;
+}
+:root:has(.main-content){
+  --bg:var(--brand-charcoal);--nav:#122123;--panel:#172925;--line:#3a504a;
+  --field:#132320;--hover:#213632;
+  --ink:#f5f1e7;--soft:#bdcbbf;--green:var(--brand-citrus);--green-soft:var(--brand-citrus);
+  --lime-ink:var(--brand-charcoal);
+}
+
+/* Editorial matchday design, built from the league's own pitch and icons. */
+@font-face{font-family:"Archivo Black";src:url("/fonts/archivo-black.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
+:root{--display:"Archivo Black","Arial Black",system-ui,sans-serif}
+h1,h2,.score strong{font-family:var(--display);font-weight:400}
+.main-content h1,.main-content h2{text-transform:uppercase;letter-spacing:-.034em}
+.site-header .brand{letter-spacing:-.02em}
+.btn{border-radius:999px}
+.btn.primary,.kickoff-link{letter-spacing:.04em}
+button.btn.primary{font-weight:900}
+.welcome.shell{width:min(100% - 2rem,1160px);align-items:stretch;gap:1.25rem;padding-block:1.35rem 3rem}
+.welcome-intro{min-height:0;padding:clamp(1.3rem,4vw,3.3rem);display:grid;align-content:center;gap:.9rem}
+.welcome-intro::after{content:"";position:absolute;z-index:-1;width:clamp(125px,24vw,285px);aspect-ratio:1;right:-8%;top:-24%;border:clamp(14px,3vw,36px) solid var(--brand-citrus);border-radius:50%;opacity:.66;pointer-events:none}
+.welcome-copy h1{font-family:var(--display);font-weight:400;text-transform:uppercase;letter-spacing:-.065em;font-size:clamp(1.8rem,8.4vw,5.4rem);line-height:.93;text-wrap:initial}
+.welcome-copy>.eyebrow{letter-spacing:.14em;margin:.2rem 0 1rem}
+.welcome-copy .slogan{line-height:1.25;margin-top:1.1rem}
+.welcome-copy .muted{font-weight:500}
+.welcome-intro .tactics-board{justify-self:end;width:min(73%,360px);max-width:none;max-height:155px}
+.auth-card{border-radius:16px;scroll-margin-top:1.15rem}
+.auth-card h2{font-size:clamp(1.45rem,3vw,2.35rem);letter-spacing:-.045em}
+.welcome-features,.welcome-kickoff{grid-column:1/-1}
+.welcome-features{border-radius:18px;padding:clamp(1.15rem,3.6vw,2.75rem);background:var(--panel);border:1px solid var(--line)}
+.welcome-features h2,.welcome-kickoff h2{font-size:clamp(1.8rem,6vw,4rem);line-height:.95;letter-spacing:-.055em;text-transform:uppercase;text-wrap:initial}
+.feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(.8rem,2vw,1.4rem);margin-top:1.25rem}
+.feature-card{min-width:0}
+.feature-visual{position:relative;isolation:isolate;display:grid;place-items:center;aspect-ratio:1.55;padding:.9rem;border-radius:14px;overflow:hidden;color:var(--brand-citrus);background:#172925}
+.feature-visual::before{content:"";width:67%;aspect-ratio:1;border:1px solid #a0b6938a;border-radius:50%;position:absolute;z-index:-1;transform:translate(15%,-15%)}
+.feature-visual.squad{background:linear-gradient(150deg,#102326,#365b42)}
+.feature-visual.pitch{background:linear-gradient(145deg,#244937,#112b22)}
+.feature-visual.pitch::before{width:77%;aspect-ratio:1.75;border-radius:2px;transform:rotate(-12deg);background:repeating-linear-gradient(90deg,transparent 0 24%,#d4e8bf2d 24% 25%)}
+.feature-visual.ranking{background:linear-gradient(140deg,#172629,#262d2d)}
+.feature-visual.ranking::before{width:50%;aspect-ratio:1.4;border-radius:3px;transform:rotate(-8deg);background:repeating-linear-gradient(0deg,transparent 0 29%,#d4e8bf29 29% 31%)}
+.feature-label{color:#50635b;margin:.63rem 0 .18rem;font-size:.7rem;font-weight:850;letter-spacing:.12em}
+.feature-card h3{font-weight:900;font-size:1.14rem}
+.feature-card .muted{margin-top:.3rem;font-size:.91rem}
+.welcome-kickoff{background:var(--brand-citrus);color:var(--brand-charcoal);border-radius:18px;display:grid;gap:1rem;padding:clamp(1.25rem,4.5vw,3.25rem);align-items:center}
+.welcome-kickoff .eyebrow,.welcome-kickoff h2{color:var(--brand-charcoal)}
+.welcome-kickoff p:not(.eyebrow){max-width:35ch;font-weight:650}
+.kickoff-link{background:var(--brand-charcoal);color:#fffdf7;margin-top:.85rem;padding-inline:1rem;text-decoration:none}
+.kickoff-link:hover,.kickoff-link:focus-visible{background:#264039}
+@media(min-width:760px){
+  .welcome{grid-template-columns:minmax(0,1.75fr) minmax(260px,1fr);gap:1.35rem}
+  .welcome-copy h1{font-size:clamp(2.7rem,6.25vw,5.4rem)}
+  .welcome-intro{min-height:490px}
+  .welcome-kickoff{grid-template-columns:1.15fr .85fr}
+}
+@media(max-width:759px){
+  .welcome{grid-template-columns:1fr}
+  .welcome-intro::after{top:-15%}
+  .welcome-copy .app-brand-logo{width:38px;height:38px}
+  .welcome-intro .tactics-board{max-height:125px}
+}
+@media(max-width:530px){
+  .feature-grid{grid-template-columns:1fr;gap:1rem}
+  .feature-card{display:grid;grid-template-columns:80px minmax(0,1fr);column-gap:.75rem;align-content:center}
+  .feature-visual{grid-row:span 3;aspect-ratio:1}
+  .feature-visual svg{width:35px;height:35px}
+  .feature-label{margin:0 0 .12rem}.feature-card .muted{margin-top:.1rem}
+}

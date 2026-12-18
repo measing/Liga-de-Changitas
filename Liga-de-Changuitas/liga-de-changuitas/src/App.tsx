@@ -99,6 +99,27 @@ function LeagueForm({initial,busy,submit}:{initial?:League;busy:boolean;submit:(
     <button className="btn primary wide" disabled={busy}>{initial?'Guardar cambios':'Crear liga'} <ArrowRight size={18}/></button>
   </form>
 }
+const welcomeFeatures = [
+  {label:'01 / ORGANIZA', title:'Tu propia liga', detail:'Crea una liga privada e invita a tus amigos.', Icon:Users, style:'squad'},
+  {label:'02 / JUEGA', title:'Goles al toque', detail:'Arma los equipos y anota cada gol con un toque.', Icon:GoalIcon, style:'pitch'},
+  {label:'03 / REVISA', title:'El ranking', detail:'Ve quién lidera y vuelve a los resultados.', Icon:Trophy, style:'ranking'},
+] as const
+function WelcomeFeatures(){
+  return <>
+    <section className="welcome-features" aria-labelledby="welcome-features-title">
+      <p className="eyebrow">FÚTBOL ENTRE AMIGOS</p>
+      <h2 id="welcome-features-title">De la cancha<br/>al marcador.</h2>
+      <div className="feature-grid">{welcomeFeatures.map(({label,title,detail,Icon,style})=><article key={title} className="feature-card">
+        <div className={'feature-visual '+style} aria-hidden="true"><Icon size={55} strokeWidth={1.55}/></div>
+        <p className="feature-label">{label}</p><h3>{title}</h3><p className="muted">{detail}</p>
+      </article>)}</div>
+    </section>
+    <section className="welcome-kickoff" aria-labelledby="welcome-kickoff-title">
+      <div><p className="eyebrow">PREPARA EL PRÓXIMO PARTIDO</p><h2 id="welcome-kickoff-title">Que ruede<br/>la pelota.</h2></div>
+      <div><p>Juega 5, 6 o 7 por lado. Elige las camisetas y guarda el resultado de cada partido.</p><a className="btn kickoff-link" href="#empezar">Ir al inicio <ArrowRight size={18}/></a></div>
+    </section>
+  </>
+}
 function Welcome({run,busy,invite}:{run:Operation;busy:boolean;invite:string}) {
   const [mode,setMode]=useState<'signin'|'register'|'reset'>('signin')
   function submit(e:FormEvent<HTMLFormElement>) {
@@ -107,7 +128,7 @@ function Welcome({run,busy,invite}:{run:Operation;busy:boolean;invite:string}) {
   }
   return <main className="welcome shell">
     <div className="welcome-intro"><div className="welcome-copy"><BrandLogo size={44}/><p className="eyebrow"><span/> TU CLUB ENTRE AMIGOS</p><h1>Liga de<br/><em>Changuitas</em></h1><p className="slogan">{MOTTO}</p><p className="muted">Ligas privadas, equipos que cambian y goles que quedan registrados.</p></div><TacticsBoard/></div>
-    <div className="card auth-card">
+    <div className="card auth-card" id="empezar" tabIndex={-1}>
       {invite&&<p className="info"><LockKeyhole size={18}/> Tienes una invitación. Entra a tu cuenta para unirte.</p>}
       {configured?<><h2>{mode==='signin'?'Volvamos a la cancha':mode==='register'?'Crea tu cuenta':'Recupera tu contraseña'}</h2>
       <form className="form" onSubmit={submit}>
@@ -120,6 +141,7 @@ function Welcome({run,busy,invite}:{run:Operation;busy:boolean;invite:string}) {
       <div className="text-links">{mode==='signin'?<><button onClick={()=>setMode('register')}>Crear cuenta</button><button onClick={()=>setMode('reset')}>Olvidé mi contraseña</button></>:<button onClick={()=>setMode('signin')}>Volver al inicio de sesión</button>}</div></>:<><h2>Prueba la aplicación</h2><p className="muted">Crea una liga, anota goles y consulta el ranking con datos de ejemplo.</p></>}
       <button className={'btn wide '+(configured?'outline':'primary')} onClick={enterDemo}>Probar demo <ArrowRight size={18}/></button><small className="muted">La demo guarda datos solo en este navegador.</small>
     </div>
+    <WelcomeFeatures/>
   </main>
 }
 function useLeague(id:string,role:League['role']) {
