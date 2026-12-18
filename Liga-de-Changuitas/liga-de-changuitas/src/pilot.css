@@ -1,0 +1,30 @@
+.pilot{display:grid;gap:.9rem;padding-block:1rem 3rem}
+.pilot-head{display:flex;align-items:flex-start;justify-content:space-between;gap:.7rem;padding:.95rem 0}
+.pilot-head h1{font-size:clamp(1.7rem,7vw,3.35rem);overflow-wrap:anywhere}
+.pilot-head p:last-child{margin-top:.45rem}
+.pilot-label{display:flex;gap:.45rem;align-items:center;font-size:.9rem;color:var(--soft)}
+.pilot-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem}
+.pilot-tabs button[aria-current]{color:var(--green-soft);border-color:var(--green)}
+.pilot-section,.pilot-join{display:grid;gap:.7rem}
+.pilot-section>summary{padding:0;min-height:0}
+.pilot-section h2,.pilot-join h2{font-size:clamp(1.35rem,5vw,2rem)}
+.pilot-roster,.pilot-ranking,.pilot-side ul{list-style:none;padding:0}
+.pilot-roster li,.pilot-ranking li{display:flex;align-items:center;gap:.55rem;padding:.48rem 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.pilot-ranking li b{margin-left:auto;white-space:nowrap}
+.pilot-ranking li>span:first-child{min-width:1.2rem;color:var(--green-soft)}
+.pilot-invite{display:grid;gap:.4rem;margin:.4rem 0;font-size:.86rem;font-weight:750}
+.pilot-invite input,.pilot-invite select{width:100%;min-height:46px;background:#0e1912;color:var(--ink);border:1px solid #45604c;border-radius:9px;padding:.55rem .65rem;font-size:1rem}
+.pilot-sides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem}
+.pilot-side{padding:.55rem;min-width:0;background:#101c15;border-radius:9px;border-top:3px solid #8aaeff}
+.pilot-side-b{border-color:#f08091}.pilot-side h3{font-size:.85rem;padding:.15rem 0 .5rem}
+.pilot-select{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.38rem}
+.pilot-select button{justify-content:space-between;overflow-wrap:anywhere}
+.pilot-score{text-align:center;font-size:clamp(2.35rem,12vw,4rem)!important;color:var(--green-soft);font-variant-numeric:tabular-nums}
+.pilot-score span{color:var(--soft)}
+.pilot-live>.pill{justify-self:start}
+.pilot-read-goal{display:flex;justify-content:space-between;gap:.35rem;overflow-wrap:anywhere;padding:.5rem 0;border-bottom:1px solid var(--line);font-size:.86rem}
+.pilot-history{border-top:1px solid var(--line);padding:.4rem 0}
+.pilot-history summary{padding:.42rem 0;min-height:42px}
+.pilot-history summary small{display:block;color:var(--soft)}
+.pilot-history .pilot-sides{margin-top:.55rem}
+@media(max-width:380px){.pilot-tabs button{font-size:.73rem;padding:.4rem .25rem;gap:.24rem}.pilot-tabs button svg{width:14px}}

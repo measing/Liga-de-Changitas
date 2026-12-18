@@ -1,7 +1,7 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{db}/documents {
-    function signedIn() { return request.auth != null; }
+    function signedIn() { return request.auth != null && request.auth.token.email_verified == true; }
     function isSelf(uid) { return signedIn() && request.auth.uid == uid; }
     function membership(leagueId) {
       return /databases/$(db)/documents/rooms/$(leagueId)/members/$(request.auth.uid);
@@ -29,10 +29,123 @@ service cloud.firestore {
       match /seasons/{seasonId} { allow read: if member(leagueId); }
       match /matches/{matchId} {
         allow read: if member(leagueId);
+        // Only the cast ballot's owner may read it; nobody can list or write ballots directly.
+        match /votes/{voterUid} { allow get: if isSelf(voterUid) && member(leagueId); }
         match /events/{eventId} { allow read: if member(leagueId); }
         match /audit/{auditId} { allow read: if admin(leagueId); }
       }
     }
+    // Single-league Spark pilot. Configuration is seeded with Firebase Console/Admin SDK.
+    function pilotConfig() { return /databases/$(db)/documents/pilotConfig/access; }
+    function pilotEnabled() { return exists(pilotConfig()) && get(pilotConfig()).data.enabled == true; }
+    function pilotAdmin() { return signedIn() && pilotEnabled() && request.auth.token.email == get(pilotConfig()).data.adminEmail; }
+    function pilotMembership(uid) { return /databases/$(db)/documents/pilotMembers/$(uid); }
+    function pilotPlayer(uid) { return /databases/$(db)/documents/pilotPlayers/$(uid); }
+    function pilotInvite(code) { return /databases/$(db)/documents/pilotInvites/$(code); }
+    function pilotCode(code) { return code is string && code.matches('^[a-f0-9]{32}$'); }
+    function pilotValidInvite(data) {
+      return data.enabled == true && data.expiresAt is timestamp && data.expiresAt > request.time;
+    }
+    function pilotCanJoin(code) {
+      return pilotCode(code) && exists(pilotInvite(code)) && pilotValidInvite(get(pilotInvite(code)).data);
+    }
+    function pilotParticipant() {
+      return signedIn() && pilotEnabled() &&
+        (exists(pilotMembership(request.auth.uid)) || pilotAdmin());
+    }
+    function pilotName(name) {
+      return name is string && name.size() >= 1 && name.size() <= 60 && name.matches('.*[^ ].*');
+    }
+    function pilotId(id) { return id is string && id.matches('^[A-Za-z0-9_-]{1,128}$'); }
+    function pilotRoster(ids, n) {
+      return ids is list && ids.size() == n &&
+        pilotId(ids[0]) && pilotId(ids[1]) && pilotId(ids[2]) && pilotId(ids[3]) &&
+        pilotId(ids[4]) && (n < 6 || pilotId(ids[5])) && (n < 7 || pilotId(ids[6]));
+    }
+    function pilotGoal(goal, a, b) {
+      return goal.keys().hasOnly(['team', 'playerId']) &&
+        (goal.team == 'a' ? goal.playerId in a : goal.team == 'b' && goal.playerId in b);
+    }
+    function pilotGoals(data) {
+      let g = data.goals;
+      let n = g.size();
+      let a = data.a;
+      let b = data.b;
+      return g is list && n <= 16 &&
+        (n <= 0 || pilotGoal(g[0], a, b)) &&
+        (n <= 1 || pilotGoal(g[1], a, b)) &&
+        (n <= 2 || pilotGoal(g[2], a, b)) &&
+        (n <= 3 || pilotGoal(g[3], a, b)) &&
+        (n <= 4 || pilotGoal(g[4], a, b)) &&
+        (n <= 5 || pilotGoal(g[5], a, b)) &&
+        (n <= 6 || pilotGoal(g[6], a, b)) &&
+        (n <= 7 || pilotGoal(g[7], a, b)) &&
+        (n <= 8 || pilotGoal(g[8], a, b)) &&
+        (n <= 9 || pilotGoal(g[9], a, b)) &&
+        (n <= 10 || pilotGoal(g[10], a, b)) &&
+        (n <= 11 || pilotGoal(g[11], a, b)) &&
+        (n <= 12 || pilotGoal(g[12], a, b)) &&
+        (n <= 13 || pilotGoal(g[13], a, b)) &&
+        (n <= 14 || pilotGoal(g[14], a, b)) &&
+        (n <= 15 || pilotGoal(g[15], a, b));
+    }
+    function pilotMatch(data) {
+      return data.keys().hasAll(['format', 'a', 'b', 'state', 'goals', 'createdAt']) &&
+        data.keys().hasOnly(['format', 'a', 'b', 'state', 'goals', 'createdAt']) &&
+        data.format is int && data.format in [5, 6, 7] &&
+        pilotRoster(data.a, data.format) && pilotRoster(data.b, data.format) &&
+        data.a.concat(data.b).toSet().size() == data.format * 2 &&
+        data.state == 'live' && data.createdAt == request.time &&
+        data.goals is list && data.goals.size() == 0;
+    }
+
+    match /pilotConfig/access {
+      // A verified owner can inspect the status even when disabled.
+      allow get: if signedIn() && request.auth.token.email == resource.data.adminEmail;
+    }
+    match /pilotInvites/{code} {
+      allow get: if signedIn() && pilotEnabled() && pilotCode(code) &&
+        (pilotAdmin() || pilotValidInvite(resource.data));
+      allow create: if pilotAdmin() && pilotCode(code) &&
+        request.resource.data.keys().hasAll(['enabled', 'expiresAt']) &&
+        request.resource.data.keys().hasOnly(['enabled', 'expiresAt']) &&
+        pilotValidInvite(request.resource.data) &&
+        request.resource.data.expiresAt <= request.time + duration.value(49, 'h');
+      allow update: if pilotAdmin() && pilotCode(code) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['enabled']) &&
+        request.resource.data.enabled == false;
+    }
+    match /pilotMembers/{uid} {
+      allow get: if isSelf(uid) && pilotEnabled();
+      // Both halves of enrollment must exist in the same atomic write.
+      allow create: if isSelf(uid) && pilotEnabled() &&
+        request.resource.data.keys().hasAll(['name', 'joinCode']) &&
+        request.resource.data.keys().hasOnly(['name', 'joinCode']) &&
+        pilotName(request.resource.data.name) &&
+        (pilotAdmin() && request.resource.data.joinCode == '' ||
+         pilotCanJoin(request.resource.data.joinCode)) &&
+        existsAfter(pilotPlayer(uid)) &&
+        getAfter(pilotPlayer(uid)).data.name == request.resource.data.name;
+    }
+    match /pilotPlayers/{playerId} {
+      allow read: if pilotParticipant();
+      allow create: if signedIn() && pilotEnabled() && pilotId(playerId) &&
+        request.resource.data.keys().hasAll(['name']) &&
+        request.resource.data.keys().hasOnly(['name']) &&
+        pilotName(request.resource.data.name) &&
+        (pilotAdmin() && playerId != request.auth.uid ||
+         isSelf(playerId) && !exists(pilotMembership(playerId)) &&
+         existsAfter(pilotMembership(playerId)) &&
+         getAfter(pilotMembership(playerId)).data.name == request.resource.data.name);
+    }
+    match /pilotMatches/{matchId} {
+      allow read: if pilotParticipant();
+      allow create: if pilotAdmin() && pilotId(matchId) && pilotMatch(request.resource.data);
+      allow update: if pilotAdmin() && resource.data.state == 'live' &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state', 'goals']) &&
+        request.resource.data.state in ['live', 'final'] && pilotGoals(request.resource.data);
+    }
+
     match /{path=**} { allow read, write: if false; }
   }
 }

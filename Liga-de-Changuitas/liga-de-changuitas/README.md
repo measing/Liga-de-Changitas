@@ -4,6 +4,10 @@
 
 PWA para fútbol amateur entre amigos. Los equipos pueden cambiar en cada partido; el historial y las estadísticas personales se mantienen por liga. Incluye formatos 5 vs. 5, 6 vs. 6 y 7 vs. 7. No requiere cuenta para probar los datos ficticios.
 
+## Versión para dominio propio
+
+[Guía de lanzamiento sin Blaze](GUIA-DE-LANZAMIENTO.md): cuenta obligatoria, una liga privada y registro de partidos. La [demo en GitHub Pages](https://measing.github.io/Liga-de-Changitas/) usa datos ficticios. Las instrucciones de Cloud Functions más abajo son para el backend alternativo; no se necesitan para el piloto Spark.
+
 ## Probar sin Firebase
 
 Requisitos: Node.js 22.12+ y npm. Usa una versión de Node compatible con tu versión de Firebase CLI.

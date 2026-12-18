@@ -16,21 +16,22 @@ const config={
  appId:env.VITE_FIREBASE_APP_ID||(emulators?'1:100:web:local':'')
 }
 export const configured=!!(config.apiKey&&config.authDomain&&config.projectId&&config.appId)
+export const pilotEnabled=configured&&env.VITE_FIREBASE_PILOT==='true'
 const app=configured?initializeApp(config):null
 const auth=app?getAuth(app):null
 const db=app?getFirestore(app):null
-const functions=app?getFunctions(app,'us-central1'):null
-if(emulators&&auth&&db&&functions){
+const functions=app&&!pilotEnabled?getFunctions(app,'us-central1'):null
+if(emulators&&auth&&db){
  const host=env.VITE_FIREBASE_EMULATOR_HOST||'127.0.0.1'
  connectAuthEmulator(auth,'http://'+host+':9099',{disableWarnings:true})
  connectFirestoreEmulator(db,host,8080)
- connectFunctionsEmulator(functions,host,5001)
+ if(functions)connectFunctionsEmulator(functions,host,5001)
 }
 
 const STORAGE_KEY='changuitas-demo-v1', MODE_KEY='changuitas-demo-mode'
 function getLocal(key:string){try{return localStorage.getItem(key)}catch{return null}}
 function setLocal(key:string,value:string){try{localStorage.setItem(key,value)}catch{/* El servidor no depende de almacenamiento local. */}}
-let usingDemo=getLocal(MODE_KEY)==='yes'
+let usingDemo=!configured&&getLocal(MODE_KEY)==='yes'
 let demo:DemoState=loadDemo()
 function loadDemo(){try{const raw=getLocal(STORAGE_KEY);if(raw)return JSON.parse(raw) as DemoState}catch{/* reiniciar demo dañada */}return seedDemo()}
 export const demoMode=()=>usingDemo
@@ -38,8 +39,12 @@ const demoEvents=new EventTarget()
 const modeEvents=new EventTarget()
 function listen(target:EventTarget,name:string,cb:()=>void){target.addEventListener(name,cb);return ()=>target.removeEventListener(name,cb)}
 window.addEventListener('storage',e=>{if(e.key===STORAGE_KEY&&usingDemo){demo=loadDemo();demoEvents.dispatchEvent(new Event('change'))}})
-export function enterDemo(){usingDemo=true;setLocal(MODE_KEY,'yes');setLocal(STORAGE_KEY,JSON.stringify(demo));modeEvents.dispatchEvent(new Event('mode'))}
+export function enterDemo(){if(configured)return;usingDemo=true;setLocal(MODE_KEY,'yes');setLocal(STORAGE_KEY,JSON.stringify(demo));modeEvents.dispatchEvent(new Event('mode'))}
 function leaveDemo(){usingDemo=false;setLocal(MODE_KEY,'no');modeEvents.dispatchEvent(new Event('mode'))}
+export function pilotFirestore(){
+ if(!pilotEnabled||!db||!auth?.currentUser?.emailVerified)throw new Error('Entra con tu correo verificado para abrir la liga piloto.')
+ return db
+}
 function missing():never{throw new Error('Firebase no está configurado. Puedes entrar a la demo.')}
 
 type ErrorCallback=(error:Error)=>void
@@ -76,7 +81,7 @@ export function watchUser(cb:(u:SessionUser|null)=>void):Unsubscribe{
    if(usingDemo)return
    if(!u){cb(null);return}
    cb(userFrom(u))
-   if(!u.emailVerified)return
+   if(!u.emailVerified||pilotEnabled)return
    profile=onSnapshot(doc(firestore,'users',u.uid),snap=>{if(!usingDemo)cb(userFrom(u,snap.data()))},()=>{})
   })
  }

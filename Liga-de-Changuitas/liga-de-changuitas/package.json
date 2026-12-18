@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:release": "tsc --noEmit && node scripts/build-release.mjs",
     "preview": "vite preview",
     "lint": "eslint .",
     "test": "node --import tsx --test tests/model.test.ts tests/demo.test.ts tests/vote.test.ts",

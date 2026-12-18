@@ -3,9 +3,10 @@ import { ArrowDownUp, ArrowLeft, ArrowRight, CalendarDays, Check, CircleHelp, Cl
 import type { FormEvent, ReactNode } from 'react'
 import type { User, League, Player, Match, Goal, Season, LeagueData } from './model'
 import { score, ranking } from './model'
-import { configured, watchUser, watchLeagues, watchLeague, action, signIn, register, resetPassword, signOut, enterDemo, demoMode, checkVerification, resendVerification, type SessionUser } from './service'
+import { configured, watchUser, watchLeagues, watchLeague, action, signIn, register, resetPassword, signOut, enterDemo, demoMode, checkVerification, resendVerification, pilotEnabled, type SessionUser } from './service'
 import { brand } from './brand'
 import VotePanel from './VotePanel'
+import PilotLeague from './PilotLeague'
 import './styles.css'
 
 const BRAND = brand.name
@@ -138,7 +139,7 @@ function Welcome({run,busy,invite}:{run:Operation;busy:boolean;invite:string}) {
   if(showAccess)return <main className="account-entry">
     <div className="account-entry-top">
       {!configured&&!standalone&&!invite&&<button type="button" className="account-back" onClick={()=>{setAccess(false);setMode('signin');const u=new URL(location.href);u.searchParams.delete('acceso');history.replaceState({},'',u)}}><ArrowLeft size={18}/> Volver a la portada</button>}
-      <button type="button" className="account-guest" onClick={enterDemo}><b>Probar sin cuenta</b><small>Demo en este dispositivo</small></button>
+      {!configured&&<button type="button" className="account-guest" onClick={enterDemo}><b>Probar sin cuenta</b><small>Demo en este dispositivo</small></button>}
     </div>
     <section className="account-panel" aria-labelledby="access-heading">
       <div className="account-intro">
@@ -491,9 +492,9 @@ export default function App() {
     setIntroPlayed(null)
   }
   useEffect(()=>watchUser(setUser),[])
-  useEffect(()=>{if(!uid){setLeagues([]);setLoading(false);return}setLoading(true);return watchLeagues(v=>{setLeagues(v);setLoading(false)},e=>{setMessage({text:errorText(e),bad:true});setLoading(false)})},[uid,demo])
+  useEffect(()=>{if(!uid||pilotEnabled){setLeagues([]);setLoading(false);return}setLoading(true);return watchLeagues(v=>{setLeagues(v);setLoading(false)},e=>{setMessage({text:errorText(e),bad:true});setLoading(false)})},[uid,demo])
   useEffect(()=>{const f=()=>setRoute(getRoute());window.addEventListener('popstate',f);return()=>window.removeEventListener('popstate',f)},[])
-  useEffect(()=>{if(uid&&!showIntro&&code&&!invitedPrompt.current&&new URLSearchParams(location.search).has('invite')){invitedPrompt.current=true;setModal('join')}},[uid,showIntro,code])
+  useEffect(()=>{if(uid&&!pilotEnabled&&!showIntro&&code&&!invitedPrompt.current&&new URLSearchParams(location.search).has('invite')){invitedPrompt.current=true;setModal('join')}},[uid,showIntro,code])
   useEffect(()=>{if(!message||message.bad)return;const timer=setTimeout(()=>setMessage(null),3800);return()=>clearTimeout(timer)},[message])
   const run:Operation=async(work,success)=>{if(working.current)return false;working.current=true;setBusy(true);setMessage(null)
     try{await work();if(success)setMessage({text:success,bad:false});return true}catch(e){setMessage({text:errorText(e),bad:true});return false}finally{working.current=false;setBusy(false)}}
@@ -502,6 +503,7 @@ export default function App() {
   const league=leagues.find(l=>l.id===route.league)
   if(showIntro)return <IntroScreen finish={finishIntro}/>
   if(user?.pendingEmail)return <VerificationScreen email={user.pendingEmail} busy={busy} run={run} feedback={message}/>
+  if(pilotEnabled&&user)return <PilotLeague user={user} onSignOut={()=>void run(async()=>{await signOut();leaveIntroSession()})}/>
   const notice=message&&<div className={message.bad?'alert':'success'} role={message.bad?'alert':'status'}><span>{message.text}</span><IconButton label="Cerrar aviso" onClick={()=>setMessage(null)}><X size={16}/></IconButton></div>
   return <>
     <header className="site-header"><div className="shell top-bar"><button className="brand" onClick={()=>go({view:'overview'})}><BrandLogo size={42}/><span>{BRAND}<small>FÚTBOL ENTRE AMIGOS</small></span></button>
