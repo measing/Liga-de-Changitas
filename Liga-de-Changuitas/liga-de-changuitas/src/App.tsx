@@ -106,7 +106,7 @@ const welcomeFeatures = [
 ] as const
 function WelcomeFeatures(){
   return <>
-    <section className="welcome-features" aria-labelledby="welcome-features-title">
+    <section className="welcome-features" id="como-se-juega" aria-labelledby="welcome-features-title">
       <p className="eyebrow">FÚTBOL ENTRE AMIGOS</p>
       <h2 id="welcome-features-title">De la cancha<br/>al marcador.</h2>
       <div className="feature-grid">{welcomeFeatures.map(({label,title,detail,Icon,style})=><article key={title} className="feature-card">
@@ -115,8 +115,8 @@ function WelcomeFeatures(){
       </article>)}</div>
     </section>
     <section className="welcome-kickoff" aria-labelledby="welcome-kickoff-title">
-      <div><p className="eyebrow">PREPARA EL PRÓXIMO PARTIDO</p><h2 id="welcome-kickoff-title">Que ruede<br/>la pelota.</h2></div>
-      <div><p>Juega 5, 6 o 7 por lado. Elige las camisetas y guarda el resultado de cada partido.</p><a className="btn kickoff-link" href="#empezar">Ir al inicio <ArrowRight size={18}/></a></div>
+      <div className="kickoff-copy"><p className="eyebrow">PREPARA EL PRÓXIMO PARTIDO</p><h2 id="welcome-kickoff-title">Que ruede<br/>la pelota.</h2><p>Juega 5, 6 o 7 por lado. Elige las camisetas y guarda el resultado de cada partido.</p><a className="btn kickoff-link" href="#empezar">Ir al inicio <ArrowRight size={18}/></a></div>
+      <div className="kickoff-photo" aria-hidden="true"><span className="kickoff-tag">5 · 6 · 7<br/>por lado</span></div>
     </section>
   </>
 }
@@ -127,7 +127,8 @@ function Welcome({run,busy,invite}:{run:Operation;busy:boolean;invite:string}) {
     void (mode==='reset'?run(()=>resetPassword(email),'Si la cuenta existe, te llegará un enlace por correo.'):mode==='register'?run(()=>register(email,pass,String(f.get('name')))):run(()=>signIn(email,pass)))
   }
   return <main className="welcome shell">
-    <div className="welcome-intro"><div className="welcome-copy"><BrandLogo size={44}/><p className="eyebrow"><span/> TU CLUB ENTRE AMIGOS</p><h1>Liga de<br/><em>Changuitas</em></h1><p className="slogan">{MOTTO}</p><p className="muted">Ligas privadas, equipos que cambian y goles que quedan registrados.</p></div><TacticsBoard/></div>
+    <div className="welcome-intro"><div className="welcome-copy"><BrandLogo size={44}/><p className="eyebrow"><span/> TU CLUB ENTRE AMIGOS</p><h1>Liga de<br/><em>Changuitas</em></h1><p className="slogan">{MOTTO}</p><p className="muted">Ligas privadas, equipos que cambian y goles que quedan registrados.</p><div className="welcome-hero-actions">{configured?<a className="btn primary" href="#empezar">Entrar a mi liga <ArrowRight size={18}/></a>:<button className="btn primary" onClick={enterDemo}>Probar demo <ArrowRight size={18}/></button>}<a className="btn hero-secondary" href="#como-se-juega">Cómo se juega</a></div></div></div>
+    <WelcomeFeatures/>
     <div className="card auth-card" id="empezar" tabIndex={-1}>
       {invite&&<p className="info"><LockKeyhole size={18}/> Tienes una invitación. Entra a tu cuenta para unirte.</p>}
       {configured?<><h2>{mode==='signin'?'Volvamos a la cancha':mode==='register'?'Crea tu cuenta':'Recupera tu contraseña'}</h2>
@@ -141,7 +142,6 @@ function Welcome({run,busy,invite}:{run:Operation;busy:boolean;invite:string}) {
       <div className="text-links">{mode==='signin'?<><button onClick={()=>setMode('register')}>Crear cuenta</button><button onClick={()=>setMode('reset')}>Olvidé mi contraseña</button></>:<button onClick={()=>setMode('signin')}>Volver al inicio de sesión</button>}</div></>:<><h2>Prueba la aplicación</h2><p className="muted">Crea una liga, anota goles y consulta el ranking con datos de ejemplo.</p></>}
       <button className={'btn wide '+(configured?'outline':'primary')} onClick={enterDemo}>Probar demo <ArrowRight size={18}/></button><small className="muted">La demo guarda datos solo en este navegador.</small>
     </div>
-    <WelcomeFeatures/>
   </main>
 }
 function useLeague(id:string,role:League['role']) {

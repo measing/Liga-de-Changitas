@@ -228,3 +228,86 @@ button.btn.primary{font-weight:900}
   .feature-visual svg{width:35px;height:35px}
   .feature-label{margin:0 0 .12rem}.feature-card .muted{margin-top:.1rem}
 }
+
+/* Reference palette across the public web and the installed app. */
+:root{
+  --brand-citrus:#dfff00;
+  --brand-charcoal:#111d1e;
+  --brand-ivory:#f4f0e5;
+}
+:root:not(:has(.main-content)),:root:has(.main-content){
+  color-scheme:light;
+  --bg:var(--brand-ivory);--nav:var(--brand-ivory);--panel:#fff;
+  --ink:var(--brand-charcoal);--soft:#4e5957;--line:#d5d3cb;
+  --field:#f9f8f3;--hover:#efeee8;
+  --green:#374544;--green-soft:#253635;--focus:#2a554c;
+  --lime-ink:var(--brand-charcoal);color:var(--ink);background:var(--bg);
+}
+:root:has(.main-content) .btn.primary{
+  background:var(--brand-citrus);border-color:#b0c900;color:var(--brand-charcoal)
+}
+:root:has(.main-content) .btn.primary:hover:not(:disabled){background:#edf976}
+:root:has(.main-content) .home-hero,:root:has(.main-content) .league-hero{
+  border-color:var(--line);background:#fff;
+}
+:root:has(.main-content) .avatar,:root:has(.main-content) .crest{color:var(--brand-charcoal);background:#f1efe7}
+:root:has(.main-content) .chosen{background:#f1f7b8!important;border-color:#647222!important;color:#202b1a!important}
+:root:has(.main-content) .bottom-nav{
+  background:#fff;box-shadow:0 -4px 22px #111d1e09;
+}
+:root:has(.main-content) .bottom-nav button[aria-current]{color:var(--brand-charcoal)}
+:root:has(.main-content) .bottom-nav button[aria-current] svg{background:var(--brand-citrus)}
+:root:has(.main-content) .rank-row.place-3>span:first-child{color:#945023}
+:root:has(.main-content) .form input::placeholder,:root:has(.main-content) .search input::placeholder{color:#64706b}
+:root:has(.main-content) .home-hero .tactics-board{background:#f7f6ef;color:#869186;border-color:var(--line)}
+:root:has(.main-content) .home-hero .passing-line{stroke:#6a7616}
+:root:has(.main-content) .home-hero .player-dot{fill:var(--brand-charcoal);stroke:#fff}
+:root:has(.main-content) .home-hero .ball-dot{fill:var(--brand-citrus);stroke:var(--brand-charcoal)}
+:root:has(.main-content) .match-board{
+  background:var(--brand-charcoal);border-color:var(--brand-charcoal);color:#fff;
+}
+:root:has(.main-content) .match-board .score strong{color:var(--brand-citrus)}
+:root:has(.main-content) .match-board .score i{color:#b5bfba}
+:root:has(.main-content) .match-board .result{color:#fff}
+:root:has(.main-content) .match-board .muted,:root:has(.main-content) .match-board .match-meta{color:#d9e2dc}
+:root:has(.main-content) .match-board .text-button{color:#ecf3eb}
+.welcome.shell{width:min(100% - 2rem,1376px);display:grid;grid-template-columns:minmax(0,1fr);gap:1.4rem}
+:root:not(:has(.main-content)) .site-header>.shell{width:min(100% - 2rem,1376px)}
+:root:not(:has(.main-content)) .welcome-intro{
+  border-radius:23px;min-height:clamp(360px,49vw,665px);
+  background:
+    linear-gradient(90deg,#111d1ef7 0%,#111d1ee0 35%,#111d1e5e 75%,#111d1e44 100%),
+    url("/images/changuitas-balon.jpg") 72% 54% / cover no-repeat,
+    var(--brand-charcoal);
+}
+.welcome-copy{position:relative;z-index:1}
+.welcome-copy>.app-brand-logo{display:none}
+.welcome-copy h1{font-size:clamp(2rem,7.8vw,7rem);max-width:12ch;text-wrap:initial}
+.welcome-copy .slogan{color:#fff;margin-top:1.15rem}
+:root:not(:has(.main-content)) .welcome-intro .eyebrow{color:#fff}
+.welcome-hero-actions{display:flex;gap:.55rem .75rem;flex-wrap:wrap;margin-top:1.35rem}
+.welcome-hero-actions .btn{min-height:49px;padding:.7rem 1.1rem;font-weight:850;text-decoration:none}
+.welcome-hero-actions .hero-secondary{border-color:#e1e5e194;color:#fff;background:#111d1e85}
+.welcome-hero-actions .hero-secondary:hover{background:#111d1e}
+.welcome-intro::after{top:-12%;right:-4%;opacity:.83}
+.welcome-features{background:#fff;border-color:#ebe8e0;scroll-margin-top:1rem}
+.feature-visual{align-items:flex-end;justify-items:end;position:relative;aspect-ratio:1.13;background-position:center;background-size:cover}
+.feature-visual::before{display:none}
+.feature-visual.squad{background:#131e1d url("/images/changuitas-equipo.jpg") 43% 54% / cover no-repeat}
+.feature-visual.pitch{background:#131e1d url("/images/changuitas-balon.jpg") 69% 56% / cover no-repeat}
+.feature-visual.ranking{background:#131e1d url("/images/changuitas-cancha.jpg") center / cover no-repeat}
+.feature-visual svg{padding:.65rem;width:46px;height:46px;border-radius:50%;background:var(--brand-citrus);color:var(--brand-charcoal)}
+.welcome-kickoff{grid-template-columns:1fr;padding:0;overflow:hidden;gap:0}
+.kickoff-copy{padding:clamp(1.3rem,4.5vw,4rem)}
+.kickoff-copy p:not(.eyebrow){margin-top:.8rem}
+.kickoff-photo{position:relative;min-height:245px;background:#172321 url("/images/changuitas-cancha.jpg") center / cover no-repeat}
+.kickoff-tag{position:absolute;top:1.05rem;right:1.05rem;display:grid;place-items:center;border-radius:50%;width:75px;aspect-ratio:1;transform:rotate(8deg);background:#ff6c37;color:#241813;text-align:center;font-size:.86rem;font-weight:900;line-height:1.10}
+.home-hero{border-radius:20px}
+@media(min-width:760px){.welcome-kickoff{grid-template-columns:1fr 1fr}}
+@media(max-width:660px){
+  :root:not(:has(.main-content)) .welcome-intro{background-position:center,67% 49%,center;min-height:390px}
+  .welcome-copy h1{font-size:clamp(1.68rem,8.6vw,3.4rem)}
+  .welcome-intro::after{top:-10%;right:-10%;opacity:.68}
+  .feature-visual svg{width:30px;height:30px;padding:.36rem}
+  .kickoff-photo{min-height:190px}
+}
