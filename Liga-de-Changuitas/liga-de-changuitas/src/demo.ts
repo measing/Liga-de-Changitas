@@ -1,7 +1,7 @@
-import {emptyLeague,type Format,type Goal,type League,type LeagueData,type Match,type Role,type User} from './model'
+import {emptyLeague,voteOutcome,type Format,type Goal,type League,type LeagueData,type Match,type Role,type User} from './model'
 export const DEMO_UID='demo-changuitas'
 export const demoUser:User={uid:DEMO_UID,name:'Alexis (demo)',nickname:'Alex',avatar:''}
-export interface DemoState {user:User;leagues:League[];rooms:Record<string,LeagueData>;invites:Record<string,{leagueId:string;createdAt:number}>; retired?:Record<string,string[]>}
+export interface DemoState {user:User;leagues:League[];rooms:Record<string,LeagueData>;invites:Record<string,{leagueId:string;createdAt:number}>; retired?:Record<string,string[]>;mvpVotes?:Record<string,Record<string,string>>}
 const names=['Alexis','Diego','Martín','Jorge','Felipe','Nico','Matías','Javi','Sebastián','Cami','Fran','Vicente','Seba','Pablo']
 const key=(s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
 export function seedDemo():DemoState{
@@ -75,6 +75,19 @@ export function demoAction(s:DemoState,action:string,p:Record<string,unknown>){
   return {matchId}
  }
  const m=room.matches.find(x=>x.id===str('matchId'));if(!m)throw new Error('Partido no encontrado.')
+ const updateMvp=()=>{if(m.status==='final')m.mvp=voteOutcome(m,s.mvpVotes?.[m.id]||{})}
+ if(action==='myMvpVote'||action==='voteMvp'){
+  const voter=league.playerId
+  const team=voter&&m.a.includes(voter)?m.a:voter&&m.b.includes(voter)?m.b:null
+  const votes=s.mvpVotes?.[m.id]
+  if(action==='myMvpVote')return {playerId:voter&&votes?.[voter]||null}
+  if(m.status!=='final'||!voter||!team)throw new Error('Solo pueden votar quienes jugaron el partido.')
+  const candidate=str('playerId')
+  must(voter!==candidate&&team.includes(candidate),'Elige a un compañero distinto de ti.')
+  must(!votes?.[voter],'Ya registraste tu voto.')
+  s.mvpVotes??={};(s.mvpVotes[m.id]??={})[voter]=candidate
+  updateMvp();return {ok:true}
+ }
  must(league.role!=='player','No tienes permiso para anotar.')
  if(action==='correct'){admin();must(m.status==='final','Usa el marcador para editar un partido en juego.')}
  else if(action!=='finish')must(m.status==='live','Este partido ya terminó.')
@@ -85,16 +98,17 @@ export function demoAction(s:DemoState,action:string,p:Record<string,unknown>){
   must(['goal','own','unassigned'].includes(kind),'Tipo de gol inválido.')
   must(eventId&&(kind==='goal'?!!playerId&&m[team].includes(playerId):!playerId||kind==='own'&&m[team==='a'?'b':'a'].includes(playerId)),'El goleador no corresponde a ese equipo.')
   if(!(s.retired?.[m.id]??[]).includes(eventId)&&!m.goals.some(g=>g.id===eventId))m.goals.push({id:eventId,team,playerId,kind,at:now,by:uid})
+  updateMvp()
   return {}
  }
  if(action==='undo'||action==='correct'){
   const id=eventId||(action==='undo'?m.goals.at(-1)?.id:undefined)
   if(id&&m.goals.some(g=>g.id===id)){
    if(action==='undo')must(m.goals.at(-1)?.id===id,'Solo se puede deshacer el último gol.')
-   s.retired??={};(s.retired[m.id]??=[]).push(id);m.goals=m.goals.filter(g=>g.id!==id)
+   s.retired??={};(s.retired[m.id]??=[]).push(id);m.goals=m.goals.filter(g=>g.id!==id);updateMvp()
   }
   return {}
  }
- if(action==='finish'){m.status='final';return {}}
+ if(action==='finish'){m.status='final';updateMvp();return {}}
  throw new Error('Acción no disponible.')
 }

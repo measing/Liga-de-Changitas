@@ -3,8 +3,9 @@ import { ArrowDownUp, ArrowLeft, ArrowRight, CalendarDays, Check, CircleHelp, Cl
 import type { FormEvent, ReactNode } from 'react'
 import type { User, League, Player, Match, Goal, Season, LeagueData } from './model'
 import { score, ranking } from './model'
-import { configured, watchUser, watchLeagues, watchLeague, action, signIn, register, signInGoogle, resetPassword, signOut, enterDemo, demoMode } from './service'
+import { configured, watchUser, watchLeagues, watchLeague, action, signIn, register, signInGoogle, resetPassword, signOut, enterDemo, demoMode, checkVerification, resendVerification, type SessionUser } from './service'
 import { brand } from './brand'
+import VotePanel from './VotePanel'
 import './styles.css'
 
 const BRAND = brand.name
@@ -126,12 +127,12 @@ function Welcome({run,busy,invite}:{run:Operation;busy:boolean;invite:string}) {
     e.preventDefault();const f=new FormData(e.currentTarget),email=String(f.get('email')),pass=String(f.get('password')||'')
     void (mode==='reset'?run(()=>resetPassword(email),'Si la cuenta existe, te llegará un enlace por correo.'):mode==='register'?run(()=>register(email,pass,String(f.get('name')))):run(()=>signIn(email,pass)))
   }
-  return <main className="welcome shell">
-    <div className="welcome-intro"><div className="welcome-copy"><BrandLogo size={44}/><p className="eyebrow"><span/> TU CLUB ENTRE AMIGOS</p><h1>Liga de<br/><em>Changuitas</em></h1><p className="slogan">{MOTTO}</p><p className="muted">Ligas privadas, equipos que cambian y goles que quedan registrados.</p><div className="welcome-hero-actions">{configured?<a className="btn primary" href="#empezar">Entrar a mi liga <ArrowRight size={18}/></a>:<button className="btn primary" onClick={enterDemo}>Probar demo <ArrowRight size={18}/></button>}<a className="btn hero-secondary" href="#como-se-juega">Cómo se juega</a></div></div></div>
-    <WelcomeFeatures/>
+  return <main className={configured?"welcome shell account-welcome":"welcome shell"}>
+    <div className="welcome-intro"><div className="welcome-copy"><BrandLogo size={44}/><p className="eyebrow"><span/> TU CLUB ENTRE AMIGOS</p><h1>Liga de<br/><em>Changuitas</em></h1><p className="slogan">{MOTTO}</p><p className="muted">Ligas privadas, equipos que cambian y goles que quedan registrados.</p><div className="welcome-hero-actions">{configured?<a className="btn primary" href="#empezar">Entrar a mi liga <ArrowRight size={18}/></a>:<button className="btn primary" onClick={enterDemo}>Probar demo <ArrowRight size={18}/></button>}{!configured&&<a className="btn hero-secondary" href="#como-se-juega">Cómo se juega</a>}</div></div></div>
+    {!configured&&<WelcomeFeatures/>}
     <div className="card auth-card" id="empezar" tabIndex={-1}>
       {invite&&<p className="info"><LockKeyhole size={18}/> Tienes una invitación. Entra a tu cuenta para unirte.</p>}
-      {configured?<><h2>{mode==='signin'?'Volvamos a la cancha':mode==='register'?'Crea tu cuenta':'Recupera tu contraseña'}</h2>
+      {configured?<><h2>{mode==='signin'?'Bienvenido a Liga de Changuitas':mode==='register'?'Crea tu cuenta':'Recupera tu contraseña'}</h2>
       <form className="form" onSubmit={submit}>
         {mode==='register'&&<label>Nombre<input name="name" required maxLength={60} autoComplete="name"/></label>}
         <label>Correo<input name="email" type="email" required autoComplete="email"/></label>
@@ -139,7 +140,7 @@ function Welcome({run,busy,invite}:{run:Operation;busy:boolean;invite:string}) {
         <button className="btn primary wide" disabled={busy}>{mode==='signin'?'Entrar':mode==='register'?'Registrarme':'Enviar enlace'}</button>
       </form>
       {mode!=='reset'&&<button className="btn outline wide" disabled={busy} onClick={()=>void run(signInGoogle)}>Entrar con Google</button>}
-      <div className="text-links">{mode==='signin'?<><button onClick={()=>setMode('register')}>Crear cuenta</button><button onClick={()=>setMode('reset')}>Olvidé mi contraseña</button></>:<button onClick={()=>setMode('signin')}>Volver al inicio de sesión</button>}</div></>:<><h2>Prueba la aplicación</h2><p className="muted">Crea una liga, anota goles y consulta el ranking con datos de ejemplo.</p></>}
+      <div className="text-links">{mode==='signin'?<><button onClick={()=>setMode('register')}>Crear cuenta</button><button onClick={()=>setMode('reset')}>Olvidé mi contraseña</button></>:<button onClick={()=>setMode('signin')}>Volver al inicio de sesión</button>}</div></>:<><h2>Bienvenido a Liga de Changuitas</h2><p className="muted">Crea una liga, anota goles y consulta el ranking con datos de ejemplo.</p></>}
       <button className={'btn wide '+(configured?'outline':'primary')} onClick={enterDemo}>Probar demo <ArrowRight size={18}/></button><small className="muted">La demo guarda datos solo en este navegador.</small>
     </div>
   </main>
@@ -258,6 +259,7 @@ function MatchView({m,league,players,run,busy,onFinish,goPlayer,demo}:{m:Match;l
       <div className="card block"><h3>Resumen</h3><p className="meta-line"><CalendarDays size={16}/> {fmt.format(m.when)}</p>{(m.venue||m.location)&&<p className="meta-line"><MapPin size={16}/> {[m.venue,m.location].filter(Boolean).join(' · ')}</p>}
       <p>{max===0?'Sin goles asignados a jugadores.':'Goleadores del partido: '+[...m.a,...m.b].filter(id=>personal(id)===max).map(name).join(', ')+' ('+max+')'}</p>
       {!demo&&<button className="btn outline" onClick={()=>shareLeague(league.id,'match',m.id)}><Share2 size={17}/> Compartir enlace privado</button>}</div>
+      <VotePanel key={m.id} league={league} match={m} players={players}/>
       {league.role==='admin'&&<button className="btn outline" onClick={()=>{setExtraType('goal');setAdjust('add')}}><Plus size={16}/> Agregar gol al historial</button>}
     </>}
     <details className="card block"><summary>Registro de goles ({m.goals.length})</summary>{m.goals.length===0?<p className="muted">Todavía no hay goles.</p>:<ul className="event-list">{[...m.goals].reverse().map(g=><li key={g.id}><Jersey color={g.team==='a'?m.colorA:m.colorB}/><span>{g.kind==='own'?'Autogol'+(g.playerId?' de '+name(g.playerId):''):g.kind==='unassigned'?'Sin asignar':name(g.playerId||'')} <small className="muted">· Equipo {g.team.toUpperCase()}</small></span>{!live&&league.role==='admin'&&<IconButton label="Quitar gol" onClick={()=>setRemove(g)}><X size={16}/></IconButton>}</li>)}</ul>}</details>
@@ -355,7 +357,7 @@ function LeaguePanel({league,route,go,user,run,busy,demo,invite}: {league:League
   const open=(m:Match)=>nav(m.status==='live'?'live':'match',m.id)
   const goPlayer=(id:string)=>nav('player',undefined,id)
   return <>
-    <div className="section-title league-top"><button className="text-button" onClick={()=>route.view==='overview'?go({view:'overview'}):route.view==='player'?nav('players'):route.view==='match'?nav('history'):nav('overview')}><ArrowLeft size={17}/> {route.view==='overview'?'Mis ligas':route.view==='player'?'Jugadores':route.view==='match'?'Historial':league.name}</button><IconButton label="Configuración" onClick={()=>nav('admin')}><Menu size={20}/></IconButton></div>
+    <div className="section-title league-top"><button className="text-button" onClick={()=>(route.view==='overview'||route.view==='players')?go({view:'overview'}):route.view==='player'?nav('players'):route.view==='match'?nav('history'):nav('overview')}><ArrowLeft size={17}/> {(route.view==='overview'||route.view==='players')?'Mis ligas':route.view==='player'?'Jugadores':route.view==='match'?'Historial':league.name}</button><IconButton label="Configuración" onClick={()=>nav('admin')}><Menu size={20}/></IconButton></div>
     {err?<p className="alert" role="alert">{err}</p>:!data?<p className="info" role="status">Cargando la liga…</p>:<>
       {route.view==='overview'&&<div className="stack">
         <section className="league-hero"><Badge shield={league.shield} name={league.name}/><div><p className="eyebrow"><span/> LIGA PRIVADA</p><h1>{league.name}</h1>{league.description&&<p className="muted">{league.description}</p>}</div></section>
@@ -373,7 +375,15 @@ function LeaguePanel({league,route,go,user,run,busy,demo,invite}: {league:League
       {route.view==='new'&&(canScore?<NewMatch league={league} data={data} busy={busy} run={run} done={id=>nav('live',id)}/>:<Empty title="Solo para anotadores">Pide a un administrador que te autorice.</Empty>)}
       {route.view==='ranking'&&<Ranking league={league} data={data} go={goPlayer} demo={demo}/>}
       {route.view==='history'&&<History data={data} go={open}/>}
-      {route.view==='players'&&<Players league={league} data={data} go={goPlayer} run={run} busy={busy}/>}
+            {route.view==='players'&&<div className="stack">
+        <section className="league-hero"><Badge shield={league.shield} name={league.name}/><div><p className="eyebrow"><span/> LIGA PRIVADA</p><h1>{league.name}</h1></div></section>
+        <div className="actions compact">
+          {canScore&&<button className="btn primary" onClick={()=>active?open(active):nav('new')}><Plus size={20}/> {active?'Volver al partido':'Nuevo partido'}</button>}
+          <button className="btn outline" onClick={()=>nav('overview')}>Ver resumen</button>
+          {league.role==='admin'&&<button className="btn outline" onClick={invite}><Share2 size={17}/> Invitar amigos</button>}
+        </div>
+        <Players league={league} data={data} go={goPlayer} run={run} busy={busy}/>
+      </div>}
       {(route.view==='match'||route.view==='live')&&(match?<MatchView key={match.id} m={match} league={league} players={data.players} run={run} busy={busy} onFinish={()=>nav('match',match.id)} goPlayer={goPlayer} demo={demo}/>:<Empty title="Partido no disponible">Revisa el enlace o vuelve al historial.</Empty>)}
       {route.view==='player'&&(player?<PlayerProfile key={player.id} player={player} league={league} data={data} open={open} run={run} busy={busy} demo={demo}/>:<Empty title="Jugador no disponible">Puedes buscarlo en la lista de jugadores.</Empty>)}
       {route.view==='admin'&&<Admin league={league} data={data} user={user} run={run} busy={busy} demo={demo} back={()=>go({view:'overview'})}/>}
@@ -395,24 +405,71 @@ function useInstall() {
   useEffect(()=>{const f=(e:Event)=>{e.preventDefault();setEvent(e as InstallEvent)};const installed=()=>setEvent(null);window.addEventListener('beforeinstallprompt',f);window.addEventListener('appinstalled',installed);return()=>{window.removeEventListener('beforeinstallprompt',f);window.removeEventListener('appinstalled',installed)}},[])
   return {event,prompt:async()=>{if(event){await event.prompt();await event.userChoice;setEvent(null)}}}
 }
+const INTRO_KEY='changuitas-intro:'
+function introWasPlayed(key:string){try{return sessionStorage.getItem(key)==='yes'}catch{return false}}
+function IntroScreen({finish}:{finish:()=>void}){
+  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const video=useRef<HTMLVideoElement>(null)
+  useEffect(()=>{
+    if(!reduced)void video.current?.play().catch(()=>{})
+    const timer=window.setTimeout(finish,reduced?450:5000)
+    return ()=>window.clearTimeout(timer)
+  },[finish,reduced])
+  return <main className="intro-screen">
+    <h1 className="sr-only">Liga de Changuitas</h1>
+    {!reduced&&<video ref={video} muted playsInline autoPlay preload="auto" src={import.meta.env.BASE_URL+'intro-logo.mp4'} onEnded={finish} onError={finish} aria-hidden="true"/>}
+    {reduced&&<BrandLogo size={100}/>}
+    <button className="btn outline intro-skip" onClick={finish}>Saltar intro <ArrowRight size={18}/></button>
+  </main>
+}
+function VerificationScreen({email,busy,run,feedback}:{email:string;busy:boolean;run:Operation;feedback:{text:string;bad:boolean}|null}){
+  return <main className="shell verify-shell">
+    <section className="card block stack">
+      <BrandLogo size={52}/>
+      <h1>Confirma tu correo</h1>
+      <p>Abre el enlace de verificación que enviamos a <strong>{email}</strong>. Después vuelve acá y toca <strong>Ya confirmé</strong>.</p>
+      {feedback&&<p className={feedback.bad?'alert':'success'} role={feedback.bad?'alert':'status'}>{feedback.text}</p>}
+      <button className="btn primary" disabled={busy} onClick={()=>void run(checkVerification)}>Ya confirmé <ArrowRight size={18}/></button>
+      <div className="actions compact">
+        <button className="btn outline" disabled={busy} onClick={()=>void run(resendVerification,'Te envié otro enlace. Revisa también la carpeta de spam.')}>Reenviar correo</button>
+        <button className="text-button" disabled={busy} onClick={()=>void run(signOut)}>Usar otra cuenta</button>
+      </div>
+    </section>
+  </main>
+}
 export default function App() {
-  const [user,setUser]=useState<User|null|undefined>(undefined),[leagues,setLeagues]=useState<League[]>([]),[loading,setLoading]=useState(true),[route,setRoute]=useState(getRoute)
+  const [user,setUser]=useState<SessionUser|null|undefined>(undefined),[leagues,setLeagues]=useState<League[]>([]),[loading,setLoading]=useState(true),[route,setRoute]=useState(getRoute)
   const initialInvite=new URLSearchParams(location.search).get('invite')||''
   const [modal,setModal]=useState<null|'create'|'join'|'profile'|'invite'|'install'>(null),[code,setCode]=useState(initialInvite)
   const [busy,setBusy]=useState(false),[message,setMessage]=useState<{text:string;bad:boolean}|null>(null)
   const working=useRef(false),invitedPrompt=useRef(false)
   const demo=demoMode(),install=useInstall()
-  const uid=user?.uid
+  const uid=user?.pendingEmail?undefined:user?.uid
+  const [introPlayed,setIntroPlayed]=useState<string|null>(null)
+  const introKey=uid?INTRO_KEY+uid:''
+  const showIntro=Boolean(uid&&introPlayed!==uid&&!introWasPlayed(introKey))
+  const finishIntro=React.useCallback(()=>{
+    if(!uid)return
+    try{sessionStorage.setItem(introKey,'yes')}catch{/* Sin almacenamiento, basta el estado actual. */}
+    setIntroPlayed(uid)
+  },[uid,introKey])
+  function leaveIntroSession(){
+    if(!uid)return
+    try{sessionStorage.removeItem(introKey)}catch{/* No hay almacenamiento que limpiar. */}
+    setIntroPlayed(null)
+  }
   useEffect(()=>watchUser(setUser),[])
   useEffect(()=>{if(!uid){setLeagues([]);setLoading(false);return}setLoading(true);return watchLeagues(v=>{setLeagues(v);setLoading(false)},e=>{setMessage({text:errorText(e),bad:true});setLoading(false)})},[uid,demo])
   useEffect(()=>{const f=()=>setRoute(getRoute());window.addEventListener('popstate',f);return()=>window.removeEventListener('popstate',f)},[])
-  useEffect(()=>{if(user&&code&&!invitedPrompt.current&&new URLSearchParams(location.search).has('invite')){invitedPrompt.current=true;setModal('join')}},[user,code])
+  useEffect(()=>{if(uid&&!showIntro&&code&&!invitedPrompt.current&&new URLSearchParams(location.search).has('invite')){invitedPrompt.current=true;setModal('join')}},[uid,showIntro,code])
   useEffect(()=>{if(!message||message.bad)return;const timer=setTimeout(()=>setMessage(null),3800);return()=>clearTimeout(timer)},[message])
   const run:Operation=async(work,success)=>{if(working.current)return false;working.current=true;setBusy(true);setMessage(null)
     try{await work();if(success)setMessage({text:success,bad:false});return true}catch(e){setMessage({text:errorText(e),bad:true});return false}finally{working.current=false;setBusy(false)}}
   function go(r:Route){setRoute(r);if(urlFor(r)!==location.href)history.pushState({},'',urlFor(r));window.scrollTo({top:0,behavior:'instant'})}
   function closeModal(){setModal(null);setMessage(null)}
   const league=leagues.find(l=>l.id===route.league)
+  if(showIntro)return <IntroScreen finish={finishIntro}/>
+  if(user?.pendingEmail)return <VerificationScreen email={user.pendingEmail} busy={busy} run={run} feedback={message}/>
   const notice=message&&<div className={message.bad?'alert':'success'} role={message.bad?'alert':'status'}><span>{message.text}</span><IconButton label="Cerrar aviso" onClick={()=>setMessage(null)}><X size={16}/></IconButton></div>
   return <>
     <header className="site-header"><div className="shell top-bar"><button className="brand" onClick={()=>go({view:'overview'})}><BrandLogo size={42}/><span>{BRAND}<small>FÚTBOL ENTRE AMIGOS</small></span></button>
@@ -422,7 +479,7 @@ export default function App() {
     {user===undefined?<main className="shell"><p className="info" role="status">Abriendo Liga de Changuitas…</p></main>:!user?<Welcome run={run} busy={busy} invite={code}/>:<main className="shell main-content">
       {route.league&&league?<LeaguePanel key={league.id} league={league} route={route} go={go} user={user} run={run} busy={busy} demo={demo} invite={()=>setModal('invite')}/>:<>
         {route.league&&!loading&&<p className="info"><LockKeyhole size={17}/> La liga del enlace no está en tu cuenta. Pide una invitación válida.</p>}
-        <Home loading={loading} leagues={leagues} user={user} open={id=>go({league:id,view:'overview'})} create={()=>setModal('create')} join={()=>{setCode('');setModal('join')}}/>
+        <Home loading={loading} leagues={leagues} user={user} open={id=>go({league:id,view:'players'})} create={()=>setModal('create')} join={()=>{setCode('');setModal('join')}}/>
       </>}
     </main>}
     {user&&<nav className="bottom-nav" aria-label="Navegación inferior"><div className="shell">
@@ -430,8 +487,8 @@ export default function App() {
       {league&&<><button aria-current={route.view==='players'?'page':undefined} onClick={()=>go({league:league.id,view:'players'})}><Users size={21}/> Jugadores</button><button aria-current={route.view==='ranking'?'page':undefined} onClick={()=>go({league:league.id,view:'ranking'})}><Trophy size={21}/> Ranking</button><button aria-current={route.view==='history'?'page':undefined} onClick={()=>go({league:league.id,view:'history'})}><CalendarDays size={21}/> Historial</button></>}
       {!league&&<><button onClick={()=>setModal('install')}><Plus size={21}/> Instalar</button><button onClick={()=>setModal('profile')}><UserRound size={21}/> Perfil</button></>}
     </div></nav>}
-    {user&&modal==='create'&&<Modal title="Crear liga" onClose={closeModal}><LeagueForm busy={busy} submit={fields=>void run(async()=>{const r=await action<{leagueId:string}>('createLeague',fields);closeModal();go({league:r.leagueId,view:'overview'})},'Liga creada')}/></Modal>}
-    {user&&modal==='join'&&<Modal title="Unirse a una liga" onClose={closeModal}><form className="form" onSubmit={e=>{e.preventDefault();let c=code.trim();try{c=new URL(c).searchParams.get('invite')||c}catch{/* A bare invitation code is valid too. */}void run(async()=>{const r=await action<{leagueId:string}>('joinLeague',{code:c});setCode('');closeModal();go({league:r.leagueId,view:'overview'})},'Ya estás en la liga')}}><label>Código o enlace de invitación<input required autoCapitalize="none" autoCorrect="off" value={code} onChange={e=>setCode(e.target.value)} placeholder="Pega tu invitación"/></label><button className="btn primary wide" disabled={busy}>Unirme <ArrowRight size={17}/></button></form></Modal>}
+    {user&&modal==='create'&&<Modal title="Crear liga" onClose={closeModal}><LeagueForm busy={busy} submit={fields=>void run(async()=>{const r=await action<{leagueId:string}>('createLeague',fields);closeModal();go({league:r.leagueId,view:'players'})},'Liga creada')}/></Modal>}
+    {user&&modal==='join'&&<Modal title="Unirse a una liga" onClose={closeModal}><form className="form" onSubmit={e=>{e.preventDefault();let c=code.trim();try{c=new URL(c).searchParams.get('invite')||c}catch{/* A bare invitation code is valid too. */}void run(async()=>{const r=await action<{leagueId:string}>('joinLeague',{code:c});setCode('');closeModal();go({league:r.leagueId,view:'players'})},'Ya estás en la liga')}}><label>Código o enlace de invitación<input required autoCapitalize="none" autoCorrect="off" value={code} onChange={e=>setCode(e.target.value)} placeholder="Pega tu invitación"/></label><button className="btn primary wide" disabled={busy}>Unirme <ArrowRight size={17}/></button></form></Modal>}
     {user&&league&&modal==='invite'&&<QuickInvite league={league} run={run} busy={busy} demo={demo} close={closeModal}/>}
     {modal==='install'&&<Modal title="Instalar la aplicación" onClose={closeModal}><div className="stack">{install.event?<button className="btn primary" onClick={()=>void run(install.prompt)}>Instalar Liga de Changuitas</button>:<p>En iPhone, abre la página en Safari, toca Compartir y elige <strong>Agregar a pantalla de inicio</strong>. En Android, busca <strong>Instalar aplicación</strong> en el menú del navegador.</p>}<p className="muted">La instalación requiere un sitio HTTPS o el entorno local de desarrollo.</p></div></Modal>}
     {user&&modal==='profile'&&<Modal title="Mi perfil" onClose={closeModal}><form className="form" onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);void run(async()=>{await action('saveProfile',{name:String(f.get('name')).trim(),nickname:String(f.get('nickname')).trim(),avatar:String(f.get('avatar')).trim()});closeModal()},'Perfil actualizado')}}>
@@ -439,7 +496,7 @@ export default function App() {
       <label>Apodo<input name="nickname" maxLength={35} defaultValue={user.nickname}/></label>
       <label>Emoji de perfil<input name="avatar" maxLength={12} defaultValue={user.avatar&&user.avatar.length<=12?user.avatar:''} placeholder="Ej. ⚽"/></label>
       <button className="btn primary wide" disabled={busy}>Guardar perfil</button>
-    </form><button className="btn outline top-gap" disabled={busy} onClick={()=>void run(async()=>{await signOut();closeModal();go({view:'overview'})})}><LogOut size={17}/> {demo?'Salir de la demo':'Cerrar sesión'}</button></Modal>}
+    </form><button className="btn outline top-gap" disabled={busy} onClick={()=>void run(async()=>{await signOut();leaveIntroSession();invitedPrompt.current=false;closeModal();go({view:'overview'})})}><LogOut size={17}/> {demo?'Salir de la demo':'Cerrar sesión'}</button></Modal>}
   </DialogNotice.Provider></>
 }
 

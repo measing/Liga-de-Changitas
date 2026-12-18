@@ -1,0 +1,6 @@
+.vote-panel,.vote-form{display:grid;gap:.7rem}
+.vote-header{display:flex;align-items:center;gap:.7rem}
+.vote-icon{width:42px;height:42px;flex-shrink:0;display:grid;place-items:center;border-radius:10px;background:#263e23;color:var(--green-soft,#baf78b)}
+.vote-result{font-weight:800;border:1px solid var(--line,#304337);background:#0e1912;border-radius:10px;padding:.65rem .72rem}
+.vote-form label{font-weight:800}.vote-form select{width:100%;min-height:46px;background:#0e1912;color:var(--ink,#f1f6f2);border:1px solid #45604c;border-radius:9px;padding:.6rem;font-size:1rem}
+.vote-panel>.btn{justify-self:start}

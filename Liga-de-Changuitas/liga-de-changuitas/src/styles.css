@@ -311,3 +311,15 @@ button.btn.primary{font-weight:900}
   .feature-visual svg{width:30px;height:30px;padding:.36rem}
   .kickoff-photo{min-height:190px}
 }
+
+.intro-screen{min-height:100svh;display:grid;place-items:center;position:relative;background:#1c1e1a;padding:1rem;color:#fff}
+.intro-screen video{width:min(100%,430px);height:min(100svh,760px);object-fit:contain}
+.intro-skip{position:absolute;z-index:1;inset-inline-end:max(1rem,env(safe-area-inset-right));inset-block-end:max(1rem,env(safe-area-inset-bottom));background:#fff;color:#111d1e;border-color:#afbbb3}
+.verify-shell{min-height:100svh;display:grid;align-content:center;max-width:480px;padding-block:1.5rem}
+.verify-shell .card{padding:1.4rem}
+.verify-shell h1{font-size:clamp(1.9rem,7vw,2.7rem)}
+.welcome.account-welcome{max-width:1160px}
+.welcome.account-welcome .welcome-intro{min-height:360px}
+.welcome.account-welcome .welcome-copy h1{font-size:clamp(1.9rem,6vw,4.75rem)}
+@media(min-width:760px){.welcome.account-welcome{grid-template-columns:minmax(0,1.4fr) minmax(280px,1fr)}}
+@media(max-width:759px){.welcome.account-welcome .auth-card{grid-row:1}.welcome.account-welcome .welcome-intro{min-height:0}}

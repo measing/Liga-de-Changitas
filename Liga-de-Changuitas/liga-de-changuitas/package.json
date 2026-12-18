@@ -11,7 +11,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "lint": "eslint .",
-    "test": "node --import tsx --test tests/model.test.ts tests/demo.test.ts",
+    "test": "node --import tsx --test tests/model.test.ts tests/demo.test.ts tests/vote.test.ts",
     "firebase": "firebase"
   },
   "dependencies": {

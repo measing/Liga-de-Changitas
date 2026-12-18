@@ -1,5 +1,5 @@
 import {initializeApp} from 'firebase/app'
-import {getAuth,connectAuthEmulator,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signInWithPopup,GoogleAuthProvider,sendPasswordResetEmail,signOut as firebaseSignOut,type User as FirebaseUser} from 'firebase/auth'
+import {getAuth,connectAuthEmulator,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signInWithPopup,GoogleAuthProvider,sendPasswordResetEmail,sendEmailVerification,updateProfile,signOut as firebaseSignOut,type User as FirebaseUser} from 'firebase/auth'
 import {getFirestore,connectFirestoreEmulator,doc,collection,onSnapshot,type Unsubscribe,type DocumentData} from 'firebase/firestore'
 import {getFunctions,connectFunctionsEmulator,httpsCallable} from 'firebase/functions'
 import {demoAction,seedDemo,type DemoState} from './demo'
@@ -60,10 +60,11 @@ function errorText(e:unknown){
  }
  return new Error(specific[code]||(code==='functions/internal'?'No se pudo completar. Inténtalo de nuevo.':error?.message)||'No se pudo completar la acción.')
 }
-function userFrom(u:FirebaseUser,fields:DocumentData={}):User{
- return {uid:u.uid,name:fields.name||u.displayName||u.email?.split('@')[0]||'Jugador',nickname:fields.nickname||'',avatar:fields.avatar||u.photoURL||''}
+export type SessionUser=User & {pendingEmail?:string}
+function userFrom(u:FirebaseUser,fields:DocumentData={}):SessionUser{
+ return {uid:u.uid,...(!u.emailVerified?{pendingEmail:u.email||"tu correo"}:{}),name:fields.name||u.displayName||u.email?.split('@')[0]||'Jugador',nickname:fields.nickname||'',avatar:fields.avatar||u.photoURL||''}
 }
-export function watchUser(cb:(u:User|null)=>void):Unsubscribe{
+export function watchUser(cb:(u:SessionUser|null)=>void):Unsubscribe{
  let access:Unsubscribe|undefined,profile:Unsubscribe|undefined, demoListener:Unsubscribe|undefined
  const bind=()=>{
   access?.();profile?.();demoListener?.()
@@ -75,6 +76,7 @@ export function watchUser(cb:(u:User|null)=>void):Unsubscribe{
    if(usingDemo)return
    if(!u){cb(null);return}
    cb(userFrom(u))
+   if(!u.emailVerified)return
    profile=onSnapshot(doc(firestore,'users',u.uid),snap=>{if(!usingDemo)cb(userFrom(u,snap.data()))},()=>{})
   })
  }
@@ -84,7 +86,7 @@ export function watchUser(cb:(u:User|null)=>void):Unsubscribe{
 }
 export function watchLeagues(cb:(l:League[])=>void,err:ErrorCallback):Unsubscribe{
  if(usingDemo){let alive=true;const emit=()=>{if(alive)cb(structuredClone(demo.leagues))};queueMicrotask(emit);const off=listen(demoEvents,'change',emit);return()=>{alive=false;off()}}
- if(!db||!auth?.currentUser){let alive=true;queueMicrotask(()=>{if(alive)cb([])});return()=>{alive=false}}
+ if(!db||!auth?.currentUser?.emailVerified){let alive=true;queueMicrotask(()=>{if(alive)cb([])});return()=>{alive=false}}
  const firestore=db, uid=auth.currentUser.uid
  const sources=new Map<string,{unsubscribe:Unsubscribe;meta:{role:Role;playerId:string|null};league?:League}>()
  const emit=()=>cb([...sources.values()].flatMap(s=>s.league?[{...s.league,...s.meta}]:[]).sort((a,b)=>b.createdAt-a.createdAt||a.name.localeCompare(b.name,'es')))
@@ -143,7 +145,7 @@ export async function action<T=any>(name:string,payload:Record<string,unknown>={
   // Usa la copia más reciente disponible cuando otra pestaña hizo cambios.
   const next=structuredClone(getLocal(STORAGE_KEY)?loadDemo():demo)
   const result=demoAction(next,name,payload)
-  if(name!=='listInvites'){
+  if(name!=='listInvites'&&name!=='myMvpVote'){
    demo=next;setLocal(STORAGE_KEY,JSON.stringify(demo))
    demoEvents.dispatchEvent(new Event('change'))
    if(name==='saveProfile')demoEvents.dispatchEvent(new Event('profile'))
@@ -151,6 +153,7 @@ export async function action<T=any>(name:string,payload:Record<string,unknown>={
   return result as T
  }
  if(!functions)return missing()
+ if(!auth?.currentUser?.emailVerified)throw new Error('Verifica tu correo antes de continuar.')
  try{
   const res=await httpsCallable<Record<string,unknown>,T>(functions,'leagueAction')({...payload,action:name})
   return res.data
@@ -160,8 +163,28 @@ export async function signIn(email:string,password:string){if(!auth)return missi
 export async function register(email:string,password:string,name:string){
  if(!auth)return missing()
  if(usingDemo)leaveDemo()
- try{await createUserWithEmailAndPassword(auth,email.trim(),password)}catch(e){throw errorText(e)}
- await action('saveProfile',{name,nickname:'',avatar:''})
+ try{
+  const {user}=await createUserWithEmailAndPassword(auth,email.trim(),password)
+  await updateProfile(user,{displayName:name.trim()})
+  auth.languageCode='es'
+  await sendEmailVerification(user)
+ }catch(e){throw errorText(e)}
+}
+export async function resendVerification(){
+ const user=auth?.currentUser
+ if(!auth||!user)throw new Error('Vuelve a iniciar sesión.')
+ auth.languageCode='es'
+ try{await sendEmailVerification(user)}catch(e){throw errorText(e)}
+}
+export async function checkVerification(){
+ const user=auth?.currentUser
+ if(!user)throw new Error('Vuelve a iniciar sesión.')
+ try{
+  await user.reload()
+  if(!user.emailVerified)throw new Error('Todavía no aparece confirmado. Abre el enlace del correo y vuelve a intentar.')
+  await user.getIdToken(true)
+  modeEvents.dispatchEvent(new Event('mode'))
+ }catch(e){throw errorText(e)}
 }
 export async function signInGoogle(){
  if(!auth)return missing();if(usingDemo)leaveDemo()
