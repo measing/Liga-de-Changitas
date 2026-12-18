@@ -3,7 +3,7 @@ import { ArrowDownUp, ArrowLeft, ArrowRight, CalendarDays, Check, CircleHelp, Cl
 import type { FormEvent, ReactNode } from 'react'
 import type { User, League, Player, Match, Goal, Season, LeagueData } from './model'
 import { score, ranking } from './model'
-import { configured, watchUser, watchLeagues, watchLeague, action, signIn, register, signInGoogle, resetPassword, signOut, enterDemo, demoMode, checkVerification, resendVerification, type SessionUser } from './service'
+import { configured, watchUser, watchLeagues, watchLeague, action, signIn, register, resetPassword, signOut, enterDemo, demoMode, checkVerification, resendVerification, type SessionUser } from './service'
 import { brand } from './brand'
 import VotePanel from './VotePanel'
 import './styles.css'
@@ -121,30 +121,62 @@ function WelcomeFeatures(){
     </section>
   </>
 }
+
 function Welcome({run,busy,invite}:{run:Operation;busy:boolean;invite:string}) {
   const [mode,setMode]=useState<'signin'|'register'|'reset'>('signin')
+  const [access,setAccess]=useState(()=>new URLSearchParams(location.search).has('acceso'))
+  const standalone=window.matchMedia('(display-mode: standalone)').matches||Boolean((navigator as Navigator&{standalone?:boolean}).standalone)
+  const showAccess=configured||access||standalone||Boolean(invite)
+  const login=mode==='signin', create=mode==='register'
+  const title=login?'Ingresar':create?'Crear cuenta':'Recuperar contraseña'
   function submit(e:FormEvent<HTMLFormElement>) {
-    e.preventDefault();const f=new FormData(e.currentTarget),email=String(f.get('email')),pass=String(f.get('password')||'')
-    void (mode==='reset'?run(()=>resetPassword(email),'Si la cuenta existe, te llegará un enlace por correo.'):mode==='register'?run(()=>register(email,pass,String(f.get('name')))):run(()=>signIn(email,pass)))
+    e.preventDefault()
+    if(!configured||busy)return
+    const f=new FormData(e.currentTarget),email=String(f.get('email')),pass=String(f.get('password')||'')
+    void (mode==='reset'?run(()=>resetPassword(email),'Si la cuenta existe, te llegará un enlace por correo.'):create?run(()=>register(email,pass,String(f.get('name')))):run(()=>signIn(email,pass)))
   }
-  return <main className={configured?"welcome shell account-welcome":"welcome shell"}>
-    <div className="welcome-intro"><div className="welcome-copy"><BrandLogo size={44}/><p className="eyebrow"><span/> TU CLUB ENTRE AMIGOS</p><h1>Liga de<br/><em>Changuitas</em></h1><p className="slogan">{MOTTO}</p><p className="muted">Ligas privadas, equipos que cambian y goles que quedan registrados.</p><div className="welcome-hero-actions">{configured?<a className="btn primary" href="#empezar">Entrar a mi liga <ArrowRight size={18}/></a>:<button className="btn primary" onClick={enterDemo}>Probar demo <ArrowRight size={18}/></button>}{!configured&&<a className="btn hero-secondary" href="#como-se-juega">Cómo se juega</a>}</div></div></div>
-    {!configured&&<WelcomeFeatures/>}
-    <div className="card auth-card" id="empezar" tabIndex={-1}>
-      {invite&&<p className="info"><LockKeyhole size={18}/> Tienes una invitación. Entra a tu cuenta para unirte.</p>}
-      {configured?<><h2>{mode==='signin'?'Bienvenido a Liga de Changuitas':mode==='register'?'Crea tu cuenta':'Recupera tu contraseña'}</h2>
-      <form className="form" onSubmit={submit}>
-        {mode==='register'&&<label>Nombre<input name="name" required maxLength={60} autoComplete="name"/></label>}
-        <label>Correo<input name="email" type="email" required autoComplete="email"/></label>
-        {mode!=='reset'&&<label>Contraseña<input name="password" type="password" required minLength={6} autoComplete={mode==='register'?'new-password':'current-password'}/></label>}
-        <button className="btn primary wide" disabled={busy}>{mode==='signin'?'Entrar':mode==='register'?'Registrarme':'Enviar enlace'}</button>
+  if(showAccess)return <main className="account-entry">
+    <div className="account-entry-top">
+      {!configured&&!standalone&&!invite&&<button type="button" className="account-back" onClick={()=>{setAccess(false);setMode('signin');const u=new URL(location.href);u.searchParams.delete('acceso');history.replaceState({},'',u)}}><ArrowLeft size={18}/> Volver a la portada</button>}
+      <button type="button" className="account-guest" onClick={enterDemo}><b>Probar sin cuenta</b><small>Demo en este dispositivo</small></button>
+    </div>
+    <section className="account-panel" aria-labelledby="access-heading">
+      <div className="account-intro">
+        <BrandLogo size={82}/>
+        <p className="account-eyebrow">FÚTBOL ENTRE AMIGOS</p>
+        <h1 id="access-heading">Bienvenido a Liga de Changuitas</h1>
+        <p className="muted">Entra con tu cuenta para ver tus ligas privadas.</p>
+      </div>
+      {invite&&<p className="info"><LockKeyhole size={18}/> Tienes una invitación para unirte a una liga.</p>}
+      {!configured&&<p className="account-status" id="access-status">El acceso con cuenta todavía no está habilitado. Puedes probar la demo sin ingresar ningún dato.</p>}
+      {mode!=='reset'&&<div className="account-toggle" role="group" aria-label="Elegir ingreso o registro">
+        <button type="button" onClick={()=>setMode('signin')} aria-pressed={login} disabled={busy}>Ingresar</button>
+        <button type="button" onClick={()=>setMode('register')} aria-pressed={create} disabled={busy}>Crear cuenta</button>
+      </div>}
+      {mode==='reset'&&<h2 className="account-subtitle">Recupera tu contraseña</h2>}
+      <form className="form account-form" onSubmit={submit} aria-describedby={!configured?'access-status':undefined}>
+        <fieldset className="account-fields" disabled={!configured||busy}>
+          {create&&<label>Nombre<input name="name" required maxLength={60} autoComplete="name" placeholder="Tu nombre"/></label>}
+          <label>Correo<input name="email" type="email" required autoComplete="email" placeholder="tu@correo.cl"/></label>
+          {mode!=='reset'&&<label>Contraseña<input name="password" type="password" required minLength={6} autoComplete={create?'new-password':'current-password'} placeholder="Tu contraseña"/></label>}
+          <button className="btn primary wide" type="submit">{mode==='reset'?'Enviar enlace':title} <ArrowRight size={18}/></button>
+        </fieldset>
       </form>
-      {mode!=='reset'&&<button className="btn outline wide" disabled={busy} onClick={()=>void run(signInGoogle)}>Entrar con Google</button>}
-      <div className="text-links">{mode==='signin'?<><button onClick={()=>setMode('register')}>Crear cuenta</button><button onClick={()=>setMode('reset')}>Olvidé mi contraseña</button></>:<button onClick={()=>setMode('signin')}>Volver al inicio de sesión</button>}</div></>:<><h2>Bienvenido a Liga de Changuitas</h2><p className="muted">Crea una liga, anota goles y consulta el ranking con datos de ejemplo.</p></>}
-      <button className={'btn wide '+(configured?'outline':'primary')} onClick={enterDemo}>Probar demo <ArrowRight size={18}/></button><small className="muted">La demo guarda datos solo en este navegador.</small>
+      {create&&configured&&<p className="muted small-text">Te enviaremos un enlace para verificar tu correo.</p>}
+      {configured&&login&&<button type="button" className="text-button account-reset" disabled={busy} onClick={()=>setMode('reset')}>Olvidé mi contraseña</button>}
+      {mode==='reset'&&<button type="button" className="text-button account-reset" disabled={busy} onClick={()=>setMode('signin')}>Volver a ingresar</button>}
+    </section>
+  </main>
+  return <main className="welcome shell">
+    <div className="welcome-intro"><div className="welcome-copy"><BrandLogo size={44}/><p className="eyebrow"><span/> TU CLUB ENTRE AMIGOS</p><h1>Liga de<br/><em>Changuitas</em></h1><p className="slogan">{MOTTO}</p><p className="muted">Ligas privadas, equipos que cambian y goles que quedan registrados.</p><div className="welcome-hero-actions"><button className="btn primary" onClick={()=>setAccess(true)}>Ingresar <ArrowRight size={18}/></button><button className="btn hero-secondary" onClick={enterDemo}>Probar demo</button></div></div></div>
+    <WelcomeFeatures/>
+    <div className="card auth-card" id="empezar" tabIndex={-1}>
+      <h2>Bienvenido a Liga de Changuitas</h2><p className="muted">Crea una liga, anota goles y consulta el ranking con datos de ejemplo.</p>
+      <button className="btn primary wide" onClick={()=>setAccess(true)}>Ver pantalla de acceso <ArrowRight size={18}/></button><small className="muted">La demo guarda datos solo en este navegador.</small>
     </div>
   </main>
 }
+
 function useLeague(id:string,role:League['role']) {
   const [data,setData]=useState<LeagueData|null>(null),[err,setErr]=useState('')
   useEffect(()=>{setData(null);setErr('');return watchLeague(id,setData,e=>{setErr(errorText(e));setData(null)})},[id,role])
