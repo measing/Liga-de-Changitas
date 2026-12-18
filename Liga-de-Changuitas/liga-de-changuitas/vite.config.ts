@@ -1,11 +1,21 @@
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import {brand} from './src/brand'
 const pagesPath = process.env.VITE_PAGES_BASE_PATH?.replace(/^\/+|\/+$/g, '')
 const base = pagesPath ? `/${pagesPath}/` : '/'
-export default defineConfig({
+export default defineConfig(({mode})=>{
+ if(mode==='pages'){
+  const env=loadEnv(mode,process.cwd(),'VITE_')
+  if(env.VITE_FIREBASE_PROJECT_ID!=='liga-de-changuitas'||
+     env.VITE_FIREBASE_AUTH_DOMAIN!=='liga-de-changuitas.firebaseapp.com'||
+     !env.VITE_FIREBASE_API_KEY||!env.VITE_FIREBASE_APP_ID||
+     env.VITE_FIREBASE_PILOT!=='true'||env.VITE_FIREBASE_EMULATORS!=='false'||
+     base!=='/Liga-de-Changitas/')
+   throw new Error('GitHub Pages requiere Firebase real, el modo privado y la ruta correcta.')
+ }
+ return {
  base,
  plugins:[react(),tailwindcss(),VitePWA({
   registerType:'prompt',
@@ -18,4 +28,5 @@ export default defineConfig({
   workbox:{navigateFallback:base+'index.html',cleanupOutdatedCaches:true,globPatterns:['**/*.{js,css,html,svg,png,jpg,ttf,mp4,webmanifest}'],runtimeCaching:[]}
  })],
  server:{host:'0.0.0.0'}
+ }
 })

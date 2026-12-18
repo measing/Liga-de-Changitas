@@ -1,6 +1,6 @@
 # Liga privada piloto sin Blaze
 
-Este piloto usa Firebase Authentication por correo verificado y Cloud Firestore directamente. Es una sola liga y no llama a Cloud Functions. Usa colecciones propias (`pilotConfig`, `pilotMembers`, `pilotInvites`, `pilotPlayers`, `pilotMatches`) sin migrar las ligas existentes. La demo pública queda separada y sigue siendo local.
+Este piloto usa Firebase Authentication por correo verificado y Cloud Firestore directamente. Es una sola liga y no llama a Cloud Functions. Usa colecciones propias (`pilotConfig`, `pilotMembers`, `pilotInvites`, `pilotPlayers`, `pilotMatches`) sin migrar las ligas existentes. La versión pública en GitHub Pages usa este piloto con cuentas reales; la demo sin Firebase solo se usa localmente.
 
 ## Qué incluye
 
@@ -29,6 +29,6 @@ npm run dev
 
 Crea la cuenta ficticia de administrador, abre el enlace de verificación que entrega el emulador y pulsa «Ya confirmé». Crea un código de invitación. Prueba en una ventana privada con otra cuenta ficticia que pueda entrar por código pero no registrar goles ni modificar partidos. Prueba un código incorrecto y una cuenta sin verificar.
 
-## Activación futura, no ejecutada
+## Activación en otro dominio
 
 Para ponerlo en línea se necesita la aprobación de publicación, contrastar las reglas probadas con las de producción, configurar el documento de acceso de forma privada con el correo verificado del administrador, y preparar una compilación separada que use `VITE_FIREBASE_PILOT=true` y la configuración web del proyecto. No subas el correo de administración, códigos, cuentas de prueba ni claves privadas al repositorio. No cambies el plan de Firebase ni publiques la pantalla de acceso real antes de comprobar el piloto.

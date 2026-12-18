@@ -1,6 +1,6 @@
 # Liga de Changuitas | Preparación de lanzamiento
 
-Este directorio contiene el código de la app. La compilación del lanzamiento genera **release-dist**, lista para la raíz de un dominio. GitHub Pages sigue sirviendo la demo: guardar estos cambios en GitHub no activa las cuentas reales, no conecta un dominio ni cambia el plan de Firebase.
+Este directorio contiene el código de la app. La compilación del lanzamiento genera **release-dist**, lista para la raíz de un dominio. GitHub Pages usa Firebase y cuentas reales. Compilar para un dominio propio no conecta un dominio ni cambia el plan de Firebase.
 
 ## Qué está listo en esta primera versión
 
@@ -12,7 +12,7 @@ Este directorio contiene el código de la app. La compilación del lanzamiento g
 
 ## El día del lanzamiento
 
-1. **Elige el dominio y dónde alojarlo.** La opción recomendada es servir la app real en Firebase Hosting y mantener aparte la demo de GitHub Pages. Usa la raíz del nombre elegido, por ejemplo, un subdominio de aplicación. Comprar el dominio no activa la app por sí solo.
+1. **Elige el dominio y dónde alojarlo.** La opción recomendada es servir la app real en Firebase Hosting y conservar GitHub Pages como enlace provisional hasta el cambio. Usa la raíz del nombre elegido, por ejemplo, un subdominio de aplicación. Comprar el dominio no activa la app por sí solo.
 2. **Autoriza el nombre de la web en Firebase Authentication.** En *Authentication → Settings → Authorized domains*, agrega el host exacto que usarán los jugadores; autoriza también el host de pruebas si vas a usarlo. Mantén el `authDomain` público de Firebase en la configuración de la app. No envíes contraseñas ni credenciales de administrador.
 3. **Activa únicamente las reglas revisadas para el piloto.** Antes de publicar compáralas con las reglas vigentes y conserva una copia de respaldo. El proyecto es `liga-de-changuitas` y el documento privado `pilotConfig/access` necesita `enabled` (booleano) y `adminEmail` (correo verificado del administrador, exacto). Esto se configura en Firebase con permisos de administrador; nunca se sube el correo a GitHub. No se necesitan Cloud Functions ni un cambio de plan para este piloto.
 4. **Sirve la carpeta compilada.** Desde esta carpeta, `npm ci` y `npm run build:release` la regeneran si tienes los seis valores web públicos en `.env.release.local` (plantilla: `.env.example`). El comando deja `release-dist` en esta misma carpeta, lista para usar con `firebase.release.json`. Tras aprobar la publicación, apunta solo Hosting a esa carpeta. No subas todo el código ni el ZIP al hosting como si fuera la web estática.
@@ -21,7 +21,7 @@ Este directorio contiene el código de la app. La compilación del lanzamiento g
 
 ## Si algo no funciona
 
-- Mantén el sitio de demo como respaldo. No abras las reglas ni actives facturación para resolver un error de acceso. Para pausar el piloto, el administrador del proyecto puede cambiar `enabled` a `false` en el documento privado.
+- Mantén el enlace provisional de GitHub Pages mientras pruebas el dominio. No abras las reglas ni actives facturación para resolver un error de acceso. Para pausar el piloto, el administrador del proyecto puede cambiar `enabled` a `false` en el documento privado.
 - El archivo `firebase.release.json` solo describe el Hosting; no despliega reglas ni aprovisiona usuarios por sí mismo.
 - El aviso de no indexar sirve para buscadores; la privacidad real depende del correo verificado, la membresía y las reglas del piloto.
 

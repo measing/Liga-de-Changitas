@@ -74,7 +74,7 @@ export default function PilotLeague({user,onSignOut}:Props){
     <button className="btn primary" disabled={disabled||!code.trim()}>{busy==='join'?'Uniéndote…':'Unirme'}</button>
    </form>
   </section>:<>
-   <div className="pilot-label"><ShieldCheck size={17}/> Liga privada de prueba {state.admin&&<b>· Admin</b>}</div>
+   <div className="pilot-label"><ShieldCheck size={17}/> Liga privada {state.admin&&<b>· Admin</b>}</div>
    {live.length>0&&tab!=='matches'&&<button type="button" className="btn primary" onClick={goMatches}><Flag size={18}/> Ver partido en vivo</button>}
    <nav className="pilot-tabs" aria-label="Secciones de la liga">
     <button type="button" className="btn outline" aria-current={tab==='players'?'page':undefined} onClick={()=>setTab('players')}><Users size={18}/> Jugadores</button>

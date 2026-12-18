@@ -6,7 +6,7 @@ PWA para fútbol amateur entre amigos. Los equipos pueden cambiar en cada partid
 
 ## Versión para dominio propio
 
-[Guía de lanzamiento sin Blaze](GUIA-DE-LANZAMIENTO.md): cuenta obligatoria, una liga privada y registro de partidos. La [demo en GitHub Pages](https://measing.github.io/Liga-de-Changitas/) usa datos ficticios. Las instrucciones de Cloud Functions más abajo son para el backend alternativo; no se necesitan para el piloto Spark.
+[Guía de lanzamiento sin Blaze](GUIA-DE-LANZAMIENTO.md): cuenta obligatoria, una liga privada y registro de partidos. [GitHub Pages](https://measing.github.io/Liga-de-Changitas/) usa Firebase real. La demo con datos ficticios solo está disponible en una compilación local sin Firebase. Las instrucciones de Cloud Functions más abajo son para el backend alternativo; no se necesitan para el piloto Spark.
 
 ## Probar sin Firebase
 
